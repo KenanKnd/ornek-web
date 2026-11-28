@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#907067", "error": "#ba1a1a", "tertiary-container": "#00a572", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "primary-container": "#ff5722", "on-secondary": "#ffffff", "secondary-fixed": "#d8e3fb", "on-primary": "#ffffff", "surface-container": "#f0eee7", "inverse-primary": "#ffb5a0", "inverse-surface": "#31312c", "secondary": "#545f73", "on-error": "#ffffff", "inverse-on-surface": "#f3f0e9", "surface-bright": "#fcf9f2", "surface-container-high": "#ebe8e1", "on-tertiary": "#ffffff", "secondary-container": "#d5e0f8", "on-secondary-fixed": "#111c2d", "on-surface": "#1c1c18", "on-background": "#1c1c18", "surface": "#fcf9f2", "tertiary-fixed-dim": "#4edea3", "outline-variant": "#e4beb4", "surface-container-low": "#f6f3ec", "on-tertiary-fixed": "#002113", "on-primary-fixed": "#3b0900", "tertiary": "#006c49", "on-primary-container": "#541200", "on-primary-fixed-variant": "#862200", "surface-variant": "#e5e2db", "primary-fixed": "#ffdbd1", "on-secondary-fixed-variant": "#3c475a", "primary": "#b02f00", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#00311f", "background": "#fcf9f2", "on-tertiary-fixed-variant": "#005236", "secondary-fixed-dim": "#bcc7de", "on-surface-variant": "#5b4039", "surface-tint": "#b02f00", "surface-container-highest": "#e5e2db", "surface-dim": "#dcdad3", "on-error-container": "#93000a", "on-secondary-container": "#586377", "primary-fixed-dim": "#ffb5a0" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "margin-desktop": "2.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-xs": "0.25rem", "margin-tablet": "1.5rem", "space-lg": "1.5rem", "space-md": "1rem", "margin": "1rem", "space-sm": "0.5rem", "space-xl": "2.5rem" }, "fontFamily": { "display-xl": [ "Space Grotesk" ], "headline-lg-mobile": [ "Space Grotesk" ], "label-arcade": [ "Space Grotesk" ], "body-sm": [ "Plus Jakarta Sans" ], "label-hud": [ "JetBrains Mono" ], "body-lg": [ "Plus Jakarta Sans" ], "body-md": [ "Plus Jakarta Sans" ], "headline-sm": [ "Space Grotesk" ], "label-code": [ "JetBrains Mono" ], "headline-md": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ], "display-xl-mobile": [ "Space Grotesk" ] }, "fontSize": { "display-xl": [ "56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "headline-lg-mobile": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" } ], "label-arcade": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" } ], "body-sm": [ "13px", { "lineHeight": "18px", "fontWeight": "500" } ], "label-hud": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" } ], "body-lg": [ "18px", { "lineHeight": "28px", "fontWeight": "400" } ], "body-md": [ "15px", { "lineHeight": "22px", "fontWeight": "500" } ], "headline-sm": [ "22px", { "lineHeight": "28px", "fontWeight": "600" } ], "label-code": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "headline-md": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-lg": [ "40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "display-xl-mobile": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 pointer-events-none"><div class="h-20 w-full px-margin-desktop flex items-center justify-between pointer-events-auto"><div class="flex items-center gap-space-md"><div class="bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-sm rounded-lg shadow-[0_8px_24px_-4px_rgba(30,41,59,0.08)] flex items-center gap-space-sm"><span class="w-2.5 h-2.5 rounded-full bg-tertiary-container animate-pulse"></span><span class="font-label-arcade text-label-arcade tracking-wider text-on-surface uppercase">MOTO.WORLD // PLAYGROUND</span></div></div><nav class="hidden lg:flex items-center gap-space-xs bg-surface-container-lowest/80 backdrop-blur-md p-space-xs rounded-lg shadow-[0_8px_24px_-4px_rgba(30,41,59,0.08)]" data-active-classes="bg-primary-container text-on-primary font-bold shadow-[0_4px_0_0_#b02f00]"><a aria-current="page" class="px-space-md py-space-sm rounded-DEFAULT transition-all uppercase bg-primary-container text-on-primary font-bold shadow-[0_4px_0_0_#b02f00]" data-path="track" href="#">Track</a><a class="px-space-md py-space-sm rounded-DEFAULT font-label-arcade text-label-arcade text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all uppercase" data-path="projects" href="#">Projects</a><a class="px-space-md py-space-sm rounded-DEFAULT font-label-arcade text-label-arcade text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all uppercase" data-path="about" href="#">About</a><a class="px-space-md py-space-sm rounded-DEFAULT font-label-arcade text-label-arcade text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all uppercase" data-path="controls" href="#">Controls</a></nav><div class="flex items-center gap-space-xs bg-surface-container-lowest/90 backdrop-blur-md p-space-xs rounded-lg shadow-[0_8px_24px_-4px_rgba(30,41,59,0.08)]"><button class="px-space-sm py-space-xs rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center gap-space-xs transition-transform active:translate-y-0.5" title="Audio Synthesis Toggle" type="button"><span class="material-symbols-outlined text-[18px] text-tertiary">volume_up</span><span class="font-label-hud text-label-hud uppercase">SFX</span></button><button class="p-space-xs rounded-DEFAULT text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-transform active:translate-y-0.5" title="Restart Simulation" type="button"><span class="material-symbols-outlined text-[18px]">restart_alt</span></button><button class="p-space-xs rounded-DEFAULT text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-transform active:translate-y-0.5" title="Fullscreen Mode" type="button"><span class="material-symbols-outlined text-[18px]">fullscreen</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-screen"><div class="flex flex-col w-full relative h-[calc(100vh-5rem)] overflow-hidden select-none bg-surface">
+<!-- 3D Three.js Viewport Container -->
+<div class="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-auto" id="threejs-container">
+<!-- STITCH_THREEJS_START:ANIMATION_2 class="absolute inset-0 w-full h-full bg-transparent" -->
+<div class="absolute inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_2" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_2');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  (function() {
+  const container = document.getElementById('threejs-container') || document.body;
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xfcf8ee);
+  scene.fog = new THREE.FogExp2(0xfcf8ee, 0.012);
+
+  // Isometric style camera
+  const aspect = width / height;
+  const d = 16;
+  const camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 1, 1000);
+  camera.position.set(20, 26, 20);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  // Soft Warm Lighting like Bruno Simon's world
+  const ambientLight = new THREE.AmbientLight(0xfff5e6, 0.85);
+  scene.add(ambientLight);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd9cdb4, 0.6);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffeed6, 1.2);
+  dirLight.position.set(30, 45, 20);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 2048;
+  dirLight.shadow.mapSize.height = 2048;
+  dirLight.shadow.camera.near = 0.5;
+  dirLight.shadow.camera.far = 150;
+  const shadowRange = 35;
+  dirLight.shadow.camera.left = -shadowRange;
+  dirLight.shadow.camera.right = shadowRange;
+  dirLight.shadow.camera.top = shadowRange;
+  dirLight.shadow.camera.bottom = -shadowRange;
+  dirLight.shadow.bias = -0.0005;
+  scene.add(dirLight);
+
+  // Ground plane (Bruno Simon warm floor)
+  const groundGeo = new THREE.PlaneGeometry(160, 160);
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0xf5f0e1 });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Asphalt Track (Circular / Looped Circuit with curves)
+  const trackMat = new THREE.MeshLambertMaterial({ color: 0x242b35 });
+  const kerbRed = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+  const kerbWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+  // Outer asphalt loop
+  const outerRingGeo = new THREE.RingGeometry(14, 23, 64);
+  const track = new THREE.Mesh(outerRingGeo, trackMat);
+  track.rotation.x = -Math.PI / 2;
+  track.position.y = 0.02;
+  track.receiveShadow = true;
+  scene.add(track);
+
+  // Inner track connecting road
+  const straightRoadGeo = new THREE.PlaneGeometry(8, 28);
+  const straightRoad = new THREE.Mesh(straightRoadGeo, trackMat);
+  straightRoad.rotation.x = -Math.PI / 2;
+  straightRoad.position.set(0, 0.02, 0);
+  straightRoad.receiveShadow = true;
+  scene.add(straightRoad);
+
+  // Checkered Start/Finish Line
+  const checkGroup = new THREE.Group();
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 2; j++) {
+      const tileGeo = new THREE.PlaneGeometry(1.1, 1.1);
+      const tileMat = (i + j) % 2 === 0 ? kerbWhite : trackMat;
+      const tile = new THREE.Mesh(tileGeo, tileMat);
+      tile.rotation.x = -Math.PI / 2;
+      tile.position.set(-3.85 + i * 1.1, 0.04, 18.5 + j * 1.1);
+      checkGroup.add(tile);
+    }
+  }
+  scene.add(checkGroup);
+
+  // Red & White Kerbs around the corners
+  for (let a = 0; a < Math.PI * 2; a += 0.12) {
+    const isRed = Math.floor(a * 8) % 2 === 0;
+    const mat = isRed ? kerbRed : kerbWhite;
+    // Inner kerb
+    const k1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 1.2), mat);
+    k1.position.set(Math.cos(a) * 13.8, 0.06, Math.sin(a) * 13.8);
+    k1.rotation.y = -a;
+    k1.castShadow = true;
+    k1.receiveShadow = true;
+    scene.add(k1);
+    // Outer kerb
+    const k2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 1.6), mat);
+    k2.position.set(Math.cos(a) * 23.2, 0.06, Math.sin(a) * 23.2);
+    k2.rotation.y = -a;
+    k2.castShadow = true;
+    k2.receiveShadow = true;
+    scene.add(k2);
+  }
+
+  // Low-poly Decorative Elements (Trees, Traffic Cones, Ramps, Billboards, Arcade Project Pedestals)
+  const coneGeo = new THREE.ConeGeometry(0.35, 0.9, 5);
+  const coneMat = new THREE.MeshLambertMaterial({ color: 0xff6b00 });
+  const coneWhiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  
+  function createCone(x, z) {
+    const group = new THREE.Group();
+    const c = new THREE.Mesh(coneGeo, coneMat);
+    c.position.y = 0.45;
+    c.castShadow = true;
+    group.add(c);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.2, 5), coneWhiteMat);
+    band.position.y = 0.4;
+    group.add(band);
+    group.position.set(x, 0, z);
+    scene.add(group);
+  }
+
+  createCone(2, 16);
+  createCone(3.2, 16.5);
+  createCone(-2, 16);
+  createCone(-12, 4);
+  createCone(-14, 2);
+
+  // Low-poly Pine & Rounded Trees (Bruno Simon iconic trees)
+  function createTree(x, z, scale = 1, type = 0) {
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * scale, 0.35 * scale, 1.2 * scale, 5), new THREE.MeshLambertMaterial({ color: 0x8b5a2b }));
+    trunk.position.y = 0.6 * scale;
+    trunk.castShadow = true;
+    tree.add(trunk);
+
+    if (type === 0) {
+      // Pine tree layers
+      const layers = 3;
+      for (let i = 0; i < layers; i++) {
+        const fMat = new THREE.MeshLambertMaterial({ color: i === 1 ? 0x22c55e : 0x16a34a, flatShading: true });
+        const foliage = new THREE.Mesh(new THREE.ConeGeometry((1.6 - i * 0.35) * scale, 1.4 * scale, 5), fMat);
+        foliage.position.y = (1.4 + i * 0.9) * scale;
+        foliage.rotation.y = i * 0.6;
+        foliage.castShadow = true;
+        tree.add(foliage);
+      }
+    } else {
+      // Rounded blocky tree
+      const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 * scale, 0), new THREE.MeshLambertMaterial({ color: 0x4ade80, flatShading: true }));
+      foliage.position.y = 1.9 * scale;
+      foliage.castShadow = true;
+      tree.add(foliage);
+    }
+    tree.position.set(x, 0, z);
+    scene.add(tree);
+  }
+
+  // Scattered trees in the playground
+  const treePositions = [
+    [-8, -8, 1.2, 0], [-10, -6, 0.9, 1], [8, -8, 1.1, 1], [6, -10, 0.8, 0],
+    [-27, 5, 1.4, 0], [-26, -6, 1.1, 1], [27, 8, 1.3, 1], [28, -5, 1.0, 0],
+    [-1, -12, 1.3, 0], [0, -18, 1.1, 1], [15, 26, 1.2, 0], [-18, 25, 1.3, 1]
+  ];
+  treePositions.forEach(p => createTree(p[0], p[1], p[2], p[3]));
+
+  // Stunt Ramp (Low-poly yellow racing ramp)
+  const rampGroup = new THREE.Group();
+  const rampGeo = new THREE.BoxGeometry(4, 0.2, 6);
+  const rampMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+  const ramp = new THREE.Mesh(rampGeo, rampMat);
+  ramp.position.set(0, 0.9, 0);
+  ramp.rotation.x = 0.28;
+  ramp.castShadow = true;
+  ramp.receiveShadow = true;
+  rampGroup.add(ramp);
+  // Ramp side stripes
+  const stripeGeo = new THREE.BoxGeometry(0.3, 0.3, 6);
+  const stripeMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+  const s1 = new THREE.Mesh(stripeGeo, stripeMat);
+  s1.position.set(-1.9, 0.95, 0);
+  s1.rotation.x = 0.28;
+  const s2 = new THREE.Mesh(stripeGeo, stripeMat);
+  s2.position.set(1.9, 0.95, 0);
+  s2.rotation.x = 0.28;
+  rampGroup.add(s1);
+  rampGroup.add(s2);
+  rampGroup.position.set(0, 0, -5);
+  scene.add(rampGroup);
+
+  // Interactive Project Exhibition Zones (Like Bruno Simon's 3D work islands)
+  function createProjectStand(x, z, label, colorHex) {
+    const stand = new THREE.Group();
+    // Base block
+    const base = new THREE.Mesh(new THREE.BoxGeometry(5, 0.6, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    base.position.y = 0.3;
+    base.castShadow = true;
+    base.receiveShadow = true;
+    stand.add(base);
+
+    // Accent pedestal
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.15, 4.4), new THREE.MeshLambertMaterial({ color: colorHex }));
+    pad.position.y = 0.65;
+    pad.receiveShadow = true;
+    stand.add(pad);
+
+    // Floating gem/icon
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), new THREE.MeshLambertMaterial({ color: colorHex, flatShading: true }));
+    gem.position.y = 2.4;
+    gem.castShadow = true;
+    stand.add(gem);
+    stand.userData = { gem: gem, baseY: 2.4 };
+
+    // Small boundary barriers
+    const barMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+    const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 6), barMat);
+    b1.position.set(-2.2, 0.6, -2.2);
+    const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 6), barMat);
+    b2.position.set(2.2, 0.6, -2.2);
+    const b3 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 6), barMat);
+    b3.position.set(2.2, 0.6, 2.2);
+    const b4 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 6), barMat);
+    b4.position.set(-2.2, 0.6, 2.2);
+    stand.add(b1, b2, b3, b4);
+
+    stand.position.set(x, 0, z);
+    scene.add(stand);
+    return stand;
+  }
+
+  const projectStands = [
+    createProjectStand(18.5, 0, "PROJECT 01", 0xff5722),
+    createProjectStand(-18.5, 0, "ABOUT LAB", 0x3b82f6),
+    createProjectStand(0, -20, "EXPERIMENTS", 0x10b981),
+  ];
+
+  // ==========================================
+  // LOW-POLY RACING MOTORCYCLE (Bruno Simon style)
+  // ==========================================
+  const bikeGroup = new THREE.Group();
+
+  // Materials
+  const bikeBodyMat = new THREE.MeshLambertMaterial({ color: 0xff3e00, flatShading: true }); // Vivid Racing Orange
+  const bikeDarkMat = new THREE.MeshLambertMaterial({ color: 0x18181b, flatShading: true }); // Chassis/Seat
+  const bikeMetalMat = new THREE.MeshLambertMaterial({ color: 0xa1a1aa, flatShading: true }); // Engine/Exhaust
+  const bikeChromeMat = new THREE.MeshLambertMaterial({ color: 0xe4e4e7, flatShading: true }); // Fork/Rims
+  const tireMat = new THREE.MeshLambertMaterial({ color: 0x27272a, flatShading: true }); // Rubber
+  const neonMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 }); // Headlight cyan glow
+
+  // Wheels (Low poly thick tires + rims)
+  function createWheel() {
+    const wheelGroup = new THREE.Group();
+    // Tire
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.42, 12), tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.castShadow = true;
+    wheelGroup.add(tire);
+    // Rim
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.44, 8), bikeChromeMat);
+    rim.rotation.z = Math.PI / 2;
+    wheelGroup.add(rim);
+    // Disc brake
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.46, 8), bikeMetalMat);
+    disc.rotation.z = Math.PI / 2;
+    wheelGroup.add(disc);
+    return wheelGroup;
+  }
+
+  const frontWheel = createWheel();
+  frontWheel.position.set(0, 0.7, 1.45);
+  bikeGroup.add(frontWheel);
+
+  const rearWheel = createWheel();
+  rearWheel.position.set(0, 0.7, -1.35);
+  bikeGroup.add(rearWheel);
+
+  // Motorcycle Main Frame & Aerodynamic Fairing
+  // Lower Engine block
+  const engine = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 1.1), bikeDarkMat);
+  engine.position.set(0, 0.85, -0.05);
+  engine.castShadow = true;
+  bikeGroup.add(engine);
+
+  // Engine cylinders & exhaust details
+  const exhaustPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.5, 6), bikeMetalMat);
+  exhaustPipe.position.set(0.38, 0.68, -0.7);
+  exhaustPipe.rotation.x = -0.4;
+  exhaustPipe.castShadow = true;
+  bikeGroup.add(exhaustPipe);
+
+  // Main gas tank & upper aerodynamic shell
+  const tankGeo = new THREE.BoxGeometry(0.75, 0.55, 1.2);
+  const tank = new THREE.Mesh(tankGeo, bikeBodyMat);
+  tank.position.set(0, 1.35, 0.2);
+  tank.rotation.x = -0.15;
+  tank.castShadow = true;
+  bikeGroup.add(tank);
+
+  // Front Racing Cowl / Windshield
+  const cowlGeo = new THREE.ConeGeometry(0.5, 0.85, 4);
+  const cowl = new THREE.Mesh(cowlGeo, bikeBodyMat);
+  cowl.position.set(0, 1.45, 1.1);
+  cowl.rotation.x = 1.15;
+  cowl.rotation.y = Math.PI / 4;
+  cowl.castShadow = true;
+  bikeGroup.add(cowl);
+
+  // Headlight (Low poly sharp light)
+  const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.1), neonMat);
+  headlight.position.set(0, 1.35, 1.52);
+  bikeGroup.add(headlight);
+
+  // Windscreen
+  const windscreen = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.08), new THREE.MeshLambertMaterial({ color: 0x0f172a, flatShading: true }));
+  windscreen.position.set(0, 1.7, 1.0);
+  windscreen.rotation.x = 0.55;
+  bikeGroup.add(windscreen);
+
+  // Front Inverted Forks
+  const forkL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 6), bikeChromeMat);
+  forkL.position.set(-0.28, 1.05, 1.25);
+  forkL.rotation.x = 0.35;
+  forkL.castShadow = true;
+  bikeGroup.add(forkL);
+
+  const forkR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 6), bikeChromeMat);
+  forkR.position.set(0.28, 1.05, 1.25);
+  forkR.rotation.x = 0.35;
+  forkR.castShadow = true;
+  bikeGroup.add(forkR);
+
+  // Handlebars & Grips
+  const handlebar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.1), bikeDarkMat);
+  handlebar.position.set(0, 1.62, 0.85);
+  bikeGroup.add(handlebar);
+
+  // Seat & Tail Fairing (Sharp Racing Tail)
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.15, 0.75), bikeDarkMat);
+  seat.position.set(0, 1.32, -0.45);
+  bikeGroup.add(seat);
+
+  const tailFairing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.35, 0.85), bikeBodyMat);
+  tailFairing.position.set(0, 1.42, -0.9);
+  tailFairing.rotation.x = 0.25;
+  tailFairing.castShadow = true;
+  bikeGroup.add(tailFairing);
+
+  // Rear Brake Red Light
+  const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0xff0033 }));
+  tailLight.position.set(0, 1.5, -1.35);
+  bikeGroup.add(tailLight);
+
+  // Rear Swingarm
+  const swingarm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 1.2), bikeMetalMat);
+  swingarm.position.set(0, 0.75, -0.65);
+  swingarm.rotation.x = 0.12;
+  swingarm.castShadow = true;
+  bikeGroup.add(swingarm);
+
+  // Stylized Low-Poly Rider (Bruno Simon wooden dummy / rider silhouette)
+  const rider = new THREE.Group();
+  const riderSuitMat = new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true });
+  const helmetMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const visorMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+
+  // Torso leaning forward
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.7, 0.45), riderSuitMat);
+  torso.position.set(0, 1.85, -0.15);
+  torso.rotation.x = 0.45;
+  torso.castShadow = true;
+  rider.add(torso);
+
+  // Low-poly racing helmet
+  const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.52, 0.52), helmetMat);
+  helmet.position.set(0, 2.35, 0.25);
+  helmet.castShadow = true;
+  rider.add(helmet);
+
+  // Helmet Visor
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.12), visorMat);
+  visor.position.set(0, 2.34, 0.52);
+  rider.add(visor);
+
+  // Arms leaning on handlebars
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.65), riderSuitMat);
+  armL.position.set(-0.38, 1.8, 0.35);
+  armL.rotation.x = 0.7;
+  rider.add(armL);
+
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.65), riderSuitMat);
+  armR.position.set(0.38, 1.8, 0.35);
+  armR.rotation.x = 0.7;
+  rider.add(armR);
+
+  bikeGroup.add(rider);
+
+  // Initial Bike Position on track
+  bikeGroup.position.set(0, 0, 18.5);
+  bikeGroup.rotation.y = Math.PI / 2;
+  scene.add(bikeGroup);
+
+  // ==========================================
+  // BIKE PHYSICS / INTERACTIVE CONTROLS
+  // ==========================================
+  const state = {
+    speed: 0,
+    maxSpeed: 0.38,
+    accel: 0.012,
+    decel: 0.007,
+    rotSpeed: 0.045,
+    leanAngle: 0,
+    keys: {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false,
+      boost: false
+    }
+  };
+
+  // Keyboard events
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') state.keys.forward = true;
+    if (k === 's' || k === 'arrowdown') state.keys.backward = true;
+    if (k === 'a' || k === 'arrowleft') state.keys.left = true;
+    if (k === 'd' || k === 'arrowright') state.keys.right = true;
+    if (k === 'shift' || k === ' ') state.keys.boost = true;
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') state.keys.forward = false;
+    if (k === 's' || k === 'arrowdown') state.keys.backward = false;
+    if (k === 'a' || k === 'arrowleft') state.keys.left = false;
+    if (k === 'd' || k === 'arrowright') state.keys.right = false;
+    if (k === 'shift' || k === ' ') state.keys.boost = false;
+  });
+
+  // Export controls for on-screen touch/mouse HUD buttons
+  window.motoDrive = function(dir, pressed) {
+    if (state.keys[dir] !== undefined) state.keys[dir] = pressed;
+  };
+  window.resetMoto = function() {
+    bikeGroup.position.set(0, 0, 18.5);
+    bikeGroup.rotation.set(0, Math.PI / 2, 0);
+    state.speed = 0;
+  };
+
+  // Dispatch custom events to HUD for speedometer and mini-map
+  let lastDispatch = 0;
+
+  // Window resize handler
+  function onResize() {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    const asp = w / h;
+    camera.left = -d * asp;
+    camera.right = d * asp;
+    camera.top = d;
+    camera.bottom = -d;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', onResize);
+
+  // Animation Loop
+  let clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const delta = clock.getDelta();
+    const time = clock.getElapsedTime();
+
+    // Rotate Exhibition Pedestal Gems
+    projectStands.forEach((st, idx) => {
+      if (st.userData.gem) {
+        st.userData.gem.rotation.y += 0.015;
+        st.userData.gem.position.y = st.userData.baseY + Math.sin(time * 2.5 + idx) * 0.2;
+      }
+    });
+
+    // Acceleration & Braking
+    const currentMaxSpeed = state.keys.boost ? state.maxSpeed * 1.55 : state.maxSpeed;
+    if (state.keys.forward) {
+      state.speed = Math.min(state.speed + state.accel, currentMaxSpeed);
+    } else if (state.keys.backward) {
+      state.speed = Math.max(state.speed - state.accel, -state.maxSpeed * 0.5);
+    } else {
+      if (state.speed > 0) state.speed = Math.max(0, state.speed - state.decel);
+      else if (state.speed < 0) state.speed = Math.min(0, state.speed + state.decel);
+    }
+
+    // Steering & Lean (Realistic motorcycle body roll)
+    let targetLean = 0;
+    if (Math.abs(state.speed) > 0.01) {
+      const dirMult = state.speed >= 0 ? 1 : -1;
+      if (state.keys.left) {
+        bikeGroup.rotation.y += state.rotSpeed * dirMult;
+        targetLean = 0.38 * (state.speed / state.maxSpeed);
+      } else if (state.keys.right) {
+        bikeGroup.rotation.y -= state.rotSpeed * dirMult;
+        targetLean = -0.38 * (state.speed / state.maxSpeed);
+      }
+    }
+    // Smooth lean interpolation
+    state.leanAngle += (targetLean - state.leanAngle) * 0.15;
+    bikeGroup.rotation.z = state.leanAngle;
+
+    // Movement in facing direction
+    bikeGroup.position.x += Math.sin(bikeGroup.rotation.y) * state.speed;
+    bikeGroup.position.z += Math.cos(bikeGroup.rotation.y) * state.speed;
+
+    // Subtle motorcycle vibration & wheel roll
+    frontWheel.rotation.x += state.speed * 2.5;
+    rearWheel.rotation.x += state.speed * 2.5;
+    bikeGroup.position.y = Math.abs(Math.sin(time * 24)) * (Math.abs(state.speed) * 0.08);
+
+    // Camera smoothly follows motorcycle
+    const targetCamX = bikeGroup.position.x + 20;
+    const targetCamZ = bikeGroup.position.z + 20;
+    camera.position.x += (targetCamX - camera.position.x) * 0.08;
+    camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+    camera.lookAt(bikeGroup.position.x, 0.8, bikeGroup.position.z);
+
+    // Sync status with web HUD
+    if (Date.now() - lastDispatch > 60) {
+      lastDispatch = Date.now();
+      const speedKmh = Math.round(Math.abs(state.speed) * 320);
+      const event = new CustomEvent('moto-update', {
+        detail: {
+          speed: speedKmh,
+          x: bikeGroup.position.x,
+          z: bikeGroup.position.z,
+          rotation: bikeGroup.rotation.y
+        }
+      });
+      window.dispatchEvent(event);
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+})();
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_2 -->
+<!-- Subtle clay ground grid overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-40 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-surface/40 to-surface-variant/70"></div>
+</div>
+<!-- HUD Overlays Array (Four Anchored Corners) -->
+<div class="relative z-10 w-full h-full pointer-events-none p-margin-desktop flex flex-col justify-between">
+<!-- TOP ROW: Vehicle Telemetry & Station Checkpoints -->
+<div class="w-full flex items-start justify-between gap-space-md">
+<!-- Top Left: Minimalist Retro Cockpit & Speedometer -->
+<div class="pointer-events-auto flex flex-col gap-space-xs">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-sm rounded-lg shadow-xl shadow-secondary/10 flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-arcade text-label-arcade tracking-wider text-on-surface uppercase">MOTO 01 // RACING SPEC</span>
+</div>
+<span class="h-4 w-px bg-surface-variant"></span>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-hud text-label-hud text-secondary uppercase">GEAR</span>
+<span class="font-display-xl text-headline-sm text-primary-container font-bold leading-none" id="hud-gear">1</span>
+</div>
+<span class="h-4 w-px bg-surface-variant"></span>
+<div class="flex items-baseline gap-1">
+<span class="font-display-xl text-headline-md text-on-surface font-bold tracking-tight" id="hud-speed">0</span>
+<span class="font-label-hud text-label-hud text-secondary uppercase">KM/H</span>
+</div>
+</div>
+<!-- Dynamic Tachometer Strip -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-sm p-space-xs rounded-lg shadow-md flex items-center gap-1.5 w-64">
+<div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden flex">
+<div class="h-full bg-tertiary-container w-[12%] transition-all duration-75" id="hud-rpm-bar"></div>
+</div>
+<span class="font-label-hud text-label-hud text-secondary shrink-0">RPM</span>
+</div>
+</div>
+<!-- Top Right: Interactive Project Checkpoints -->
+<div class="pointer-events-auto flex flex-col gap-space-xs items-end">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md p-space-sm rounded-lg shadow-xl shadow-secondary/10 flex flex-col gap-space-xs min-w-[240px]">
+<div class="flex items-center justify-between pb-1 border-b border-surface-variant/40">
+<span class="font-label-hud text-label-hud text-secondary uppercase">WORLD CHECKPOINTS</span>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex items-center justify-between p-space-xs rounded-DEFAULT bg-surface-container-low transition-all" id="station-01">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim check-dot"></span>
+<span class="font-label-arcade text-label-arcade text-on-surface">01 // CREATIVE LAB</span>
+</div>
+<span class="font-label-hud text-label-hud text-secondary px-1.5 py-0.5 rounded bg-surface-variant/70">18M</span>
+</div>
+<div class="flex items-center justify-between p-space-xs rounded-DEFAULT bg-surface-container-low transition-all" id="station-02">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim check-dot"></span>
+<span class="font-label-arcade text-label-arcade text-on-surface">02 // SHADER RIG</span>
+</div>
+<span class="font-label-hud text-label-hud text-secondary px-1.5 py-0.5 rounded bg-surface-variant/70">42M</span>
+</div>
+<div class="flex items-center justify-between p-space-xs rounded-DEFAULT bg-surface-container-low transition-all" id="station-03">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim check-dot"></span>
+<span class="font-label-arcade text-label-arcade text-on-surface">03 // CANNON PHYSICS</span>
+</div>
+<span class="font-label-hud text-label-hud text-secondary px-1.5 py-0.5 rounded bg-surface-variant/70">85M</span>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM ROW: Controls Legend + Interactive Keypad + Centered Hint + Stylized Mini-Map -->
+<div class="w-full flex items-end justify-between gap-space-md">
+<!-- Bottom Left: Tactile WASD Gamepad & Control Legends -->
+<div class="pointer-events-auto flex items-end gap-space-md">
+<!-- Physical Virtual Keycaps for Mouse / Touch -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md p-space-md rounded-lg shadow-xl shadow-secondary/10 flex flex-col items-center gap-space-xs">
+<!-- Up Key -->
+<button class="w-10 h-10 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-label-code text-label-code font-bold flex items-center justify-center shadow-[0_4px_0_0_#d5e0f8] active:translate-y-1 active:shadow-none hover:bg-surface-container-low transition-all" id="btn-up">
+            W
+          </button>
+<!-- Mid Row: Left / Down / Right -->
+<div class="flex items-center gap-space-xs">
+<button class="w-10 h-10 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-label-code text-label-code font-bold flex items-center justify-center shadow-[0_4px_0_0_#d5e0f8] active:translate-y-1 active:shadow-none hover:bg-surface-container-low transition-all" id="btn-left">
+              A
+            </button>
+<button class="w-10 h-10 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-label-code text-label-code font-bold flex items-center justify-center shadow-[0_4px_0_0_#d5e0f8] active:translate-y-1 active:shadow-none hover:bg-surface-container-low transition-all" id="btn-down">
+              S
+            </button>
+<button class="w-10 h-10 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-label-code text-label-code font-bold flex items-center justify-center shadow-[0_4px_0_0_#d5e0f8] active:translate-y-1 active:shadow-none hover:bg-surface-container-low transition-all" id="btn-right">
+              D
+            </button>
+</div>
+<!-- Nitro & Respawn Trigger -->
+<div class="flex items-center gap-space-xs mt-1 w-full">
+<button class="flex-1 py-1.5 px-space-xs rounded-DEFAULT bg-primary-container text-on-primary font-label-arcade text-label-arcade font-bold shadow-[0_3px_0_0_#b02f00] active:translate-y-1 active:shadow-none transition-all uppercase flex items-center justify-center gap-1" id="btn-space">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+<span>NITRO</span>
+</button>
+<button class="w-8 h-8 rounded-DEFAULT bg-surface-container-low text-secondary font-label-code flex items-center justify-center shadow-[0_3px_0_0_#d5e0f8] active:translate-y-1 active:shadow-none hover:bg-surface-container transition-all" id="btn-reset" title="Respawn Motorcycle">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Mini Keyboard Map Hint Label (Desktop users) -->
+<div class="hidden xl:flex flex-col gap-1 bg-surface-container-lowest/80 backdrop-blur-sm p-space-sm rounded-DEFAULT shadow-md text-on-surface-variant font-label-hud text-label-hud">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-code text-on-surface">W / ↑</span>
+<span>ACCELERATE &amp; LEAN</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-code text-on-surface">A / D</span>
+<span>STEER HANDLEBARS</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-code text-on-surface">SPACE</span>
+<span>DRIFT &amp; BOOST</span>
+</div>
+</div>
+</div>
+<!-- Bottom Center: Animated Guidance Banner -->
+<div class="pointer-events-auto hidden md:flex items-center gap-space-sm bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-sm rounded-full shadow-lg shadow-secondary/5 -translate-y-2">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-arcade text-label-arcade text-on-surface uppercase">DRIVE NEAR COLORED STANDS TO TRIGGER INTERACTIVE PORTFOLIO LABS</span>
+</div>
+<!-- Bottom Right: Stylized Bruno Simon Asphalt Mini-Map -->
+<div class="pointer-events-auto relative">
+<div class="w-56 h-56 rounded-lg bg-[#242b35] p-space-sm shadow-2xl relative flex flex-col justify-between overflow-hidden">
+<!-- Mini-map Header with Sector & Zoom Controls -->
+<div class="flex items-center justify-between z-10">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed animate-pulse"></span>
+<span class="font-label-hud text-[9px] tracking-widest text-[#d8e3fb] uppercase">SECTOR 01 // OVAL</span>
+</div>
+<div class="flex items-center gap-1 bg-black/40 rounded p-0.5">
+<button class="w-4 h-4 flex items-center justify-center text-white/80 hover:text-white text-[12px] font-bold leading-none" id="map-zoom-in">+</button>
+<button class="w-4 h-4 flex items-center justify-center text-white/80 hover:text-white text-[12px] font-bold leading-none" id="map-zoom-out">-</button>
+</div>
+</div>
+<!-- Radar Track SVG Blueprint -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<svg class="w-44 h-44 transition-transform duration-300" id="radar-canvas" viewbox="0 0 200 200">
+<!-- Radial Grid Lines -->
+<circle cx="100" cy="100" fill="none" opacity="0.4" r="90" stroke="#3c475a" stroke-dasharray="3 3" stroke-width="0.75"></circle>
+<circle cx="100" cy="100" fill="none" opacity="0.4" r="60" stroke="#3c475a" stroke-dasharray="3 3" stroke-width="0.75"></circle>
+<circle cx="100" cy="100" fill="none" opacity="0.4" r="30" stroke="#3c475a" stroke-dasharray="3 3" stroke-width="0.75"></circle>
+<!-- Playground Track Contour -->
+<path d="M 50,45 C 90,20 160,35 165,95 C 170,150 120,165 75,160 C 35,155 25,110 40,80 Z" fill="none" opacity="0.8" stroke="#4edea3" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Off-track ramps and obstacle lines -->
+<line stroke="#ffb5a0" stroke-linecap="round" stroke-width="2" x1="85" x2="115" y1="90" y2="75"></line>
+<line stroke="#ffb5a0" stroke-linecap="round" stroke-width="2" x1="125" x2="145" y1="120" y2="135"></line>
+<!-- Interactive Project Waypoint Nodes -->
+<!-- Stand 01 -->
+<g transform="translate(60, 48)">
+<circle class="animate-pulse" cx="0" cy="0" fill="#ff5722" r="5"></circle>
+<text fill="#ffffff" font-family="Space Grotesk" font-size="7" font-weight="700" x="7" y="3">01</text>
+</g>
+<!-- Stand 02 -->
+<g transform="translate(155, 95)">
+<circle class="animate-pulse" cx="0" cy="0" fill="#ff5722" r="5"></circle>
+<text fill="#ffffff" font-family="Space Grotesk" font-size="7" font-weight="700" x="7" y="3">02</text>
+</g>
+<!-- Stand 03 -->
+<g transform="translate(85, 155)">
+<circle class="animate-pulse" cx="0" cy="0" fill="#ff5722" r="5"></circle>
+<text fill="#ffffff" font-family="Space Grotesk" font-size="7" font-weight="700" x="7" y="3">03</text>
+</g>
+<!-- Motorcycle Player Arrow Indicator -->
+<g id="player-blip" transform="translate(100, 100) rotate(0)">
+<!-- Soft Glow -->
+<circle cx="0" cy="0" fill="#ff5722" opacity="0.4" r="6"></circle>
+<!-- Directional Triangle Arrow -->
+<polygon fill="#ffffff" points="0,-7 5,6 0,3 -5,6" stroke="#ff5722" stroke-width="1.5"></polygon>
+</g>
+</svg>
+</div>
+<!-- Radar Footer Coordinates -->
+<div class="flex items-center justify-between z-10 text-[9px] font-label-hud text-secondary-fixed-dim">
+<span id="coord-readout">X: 024.1 Y: -112.8</span>
+<span class="text-tertiary-fixed font-bold">ONLINE</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Project Modal (Simulated Drive-in trigger) -->
+<div class="absolute inset-0 z-30 pointer-events-none hidden items-center justify-center p-space-md" id="project-modal">
+<div class="bg-surface-container-lowest/95 backdrop-blur-xl p-space-xl rounded-xl shadow-2xl max-w-lg w-full pointer-events-auto transform transition-all border border-surface-variant/40 flex flex-col gap-space-md relative">
+<button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container" id="modal-close">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-arcade text-[10px] uppercase font-bold tracking-wider">PROJECT DISCOVERED</span>
+<span class="font-label-hud text-label-hud text-secondary">SECTOR 01 // CHECKPOINT</span>
+</div>
+<div>
+<h2 class="font-display-xl text-headline-md text-on-surface" id="modal-title">Creative Coding &amp; Shaders</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1" id="modal-desc">
+          A physical exploration rig testing web physics solvers, raymarching reflections, and tactile spring controllers.
+        </p>
+</div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="px-space-sm py-1 rounded-DEFAULT bg-surface-container font-label-code text-label-code text-on-surface">Three.js</span>
+<span class="px-space-sm py-1 rounded-DEFAULT bg-surface-container font-label-code text-label-code text-on-surface">GLSL Shaders</span>
+<span class="px-space-sm py-1 rounded-DEFAULT bg-surface-container font-label-code text-label-code text-on-surface">Cannon-es</span>
+</div>
+<div class="flex items-center gap-space-md pt-2">
+<a class="flex-1 py-space-sm rounded-DEFAULT bg-primary-container text-on-primary font-label-arcade text-label-arcade uppercase font-bold text-center shadow-[0_4px_0_0_#b02f00] active:translate-y-1 active:shadow-none" href="#">
+          EXPLORE REPO
+        </a>
+<button class="py-space-sm px-space-md rounded-DEFAULT bg-surface-container text-on-surface font-label-arcade text-label-arcade uppercase font-bold hover:bg-surface-variant" id="modal-resume">
+          KEEP DRIVING
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initMotoPlayground() {
+    let speed = 0;
+    let gear = 1;
+    let playerX = 100;
+    let playerY = 100;
+    let playerAngle = 0;
+    let currentScale = 1;
+
+    // HUD Elements
+    const speedEl = document.getElementById('hud-speed');
+    const gearEl = document.getElementById('hud-gear');
+    const rpmBar = document.getElementById('hud-rpm-bar');
+    const playerBlip = document.getElementById('player-blip');
+    const radarCanvas = document.getElementById('radar-canvas');
+    const coordEl = document.getElementById('coord-readout');
+    const projectModal = document.getElementById('project-modal');
+    const modalClose = document.getElementById('modal-close');
+    const modalResume = document.getElementById('modal-resume');
+
+    // Safe Global Drive Hook
+    window.motoDrive = function(action, state) {
+      // Dispatch custom synthetic keyboard events or directly trigger engine hook
+      const keyMap = {
+        'forward': ['KeyW', 'ArrowUp'],
+        'backward': ['KeyS', 'ArrowDown'],
+        'left': ['KeyA', 'ArrowLeft'],
+        'right': ['KeyD', 'ArrowRight'],
+        'nitro': ['Space']
+      };
+      
+      const keys = keyMap[action];
+      if (keys) {
+        keys.forEach(k => {
+          const evtType = state ? 'keydown' : 'keyup';
+          window.dispatchEvent(new KeyboardEvent(evtType, { code: k, bubbles: true }));
+        });
+      }
+    };
+
+    window.resetMoto = function() {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR', bubbles: true }));
+      setTimeout(() => {
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyR', bubbles: true }));
+      }, 100);
+      speed = 0;
+      updateTelemetry(0, 0, 100, 100);
+    };
+
+    // Virtual Buttons Mechanical Bindings
+    function bindButton(id, action) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+
+      const start = (e) => {
+        e.preventDefault();
+        window.motoDrive(action, true);
+        btn.classList.add('translate-y-1', 'shadow-none');
+      };
+
+      const end = (e) => {
+        e.preventDefault();
+        window.motoDrive(action, false);
+        btn.classList.remove('translate-y-1', 'shadow-none');
+      };
+
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+    }
+
+    bindButton('btn-up', 'forward');
+    bindButton('btn-down', 'backward');
+    bindButton('btn-left', 'left');
+    bindButton('btn-right', 'right');
+    bindButton('btn-space', 'nitro');
+
+    const resetBtn = document.getElementById('btn-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => window.resetMoto());
+    }
+
+    // Mini-map zoom controls
+    document.getElementById('map-zoom-in')?.addEventListener('click', () => {
+      currentScale = Math.min(1.8, currentScale + 0.2);
+      radarCanvas.style.transform = `scale(${currentScale})`;
+    });
+
+    document.getElementById('map-zoom-out')?.addEventListener('click', () => {
+      currentScale = Math.max(0.7, currentScale - 0.2);
+      radarCanvas.style.transform = `scale(${currentScale})`;
+    });
+
+    // Update Telemetry & HUD State
+    function updateTelemetry(currentSpeed, rotAngle, x, y) {
+      if (speedEl) speedEl.textContent = Math.round(currentSpeed);
+      
+      // Calculate realistic gears
+      if (currentSpeed < 5) gear = 1;
+      else if (currentSpeed < 35) gear = 1;
+      else if (currentSpeed < 70) gear = 2;
+      else if (currentSpeed < 105) gear = 3;
+      else gear = 4;
+      
+      if (gearEl) gearEl.textContent = gear;
+
+      // RPM Bar Calculation
+      const gearRatio = ((currentSpeed % 35) / 35) * 100;
+      if (rpmBar) {
+        rpmBar.style.width = Math.min(100, Math.max(10, gearRatio)) + '%';
+        if (gearRatio > 80) {
+          rpmBar.className = 'h-full bg-primary-container transition-all duration-75';
+        } else {
+          rpmBar.className = 'h-full bg-tertiary-container transition-all duration-75';
+        }
+      }
+
+      // Mini-Map Player Node Update
+      if (playerBlip) {
+        playerBlip.setAttribute('transform', `translate(${x}, ${y}) rotate(${rotAngle})`);
+      }
+
+      // Coordinate Telemetry Readout
+      if (coordEl) {
+        coordEl.textContent = `X: ${(x * 2.4).toFixed(1)} Y: ${(y * -1.8).toFixed(1)}`;
+      }
+
+      // Proximity to Project Stations Simulation
+      checkCheckpointDistance(1, x, y, 60, 48);
+      checkCheckpointDistance(2, x, y, 155, 95);
+      checkCheckpointDistance(3, x, y, 85, 155);
+    }
+
+    function checkCheckpointDistance(stationNum, px, py, tx, ty) {
+      const dist = Math.hypot(px - tx, py - ty);
+      const card = document.getElementById(`station-0${stationNum}`);
+      if (!card) return;
+      
+      const dot = card.querySelector('.check-dot');
+      if (dist < 18) {
+        card.classList.add('bg-primary-container', 'text-on-primary');
+        card.classList.remove('bg-surface-container-low');
+        if (dot) dot.classList.add('bg-surface-container-lowest', 'animate-ping');
+      } else {
+        card.classList.remove('bg-primary-container', 'text-on-primary');
+        card.classList.add('bg-surface-container-low');
+        if (dot) dot.classList.remove('bg-surface-container-lowest', 'animate-ping');
+      }
+    }
+
+    // Modal Interaction
+    if (modalClose && projectModal) {
+      modalClose.addEventListener('click', () => {
+        projectModal.classList.add('hidden');
+        projectModal.classList.remove('flex');
+      });
+    }
+    if (modalResume && projectModal) {
+      modalResume.addEventListener('click', () => {
+        projectModal.classList.add('hidden');
+        projectModal.classList.remove('flex');
+      });
+    }
+
+    // Listen to Engine Events
+    window.addEventListener('moto-update', (e) => {
+      const data = e.detail || {};
+      const s = data.speed !== undefined ? data.speed : speed;
+      const angle = data.rotation !== undefined ? data.rotation : playerAngle;
+      const posX = data.x !== undefined ? (data.x + 100) : playerX;
+      const posY = data.y !== undefined ? (data.y + 100) : playerY;
+      updateTelemetry(s, angle, posX, posY);
+    });
+
+    // Fallback Gentle Simulation Loop in case external engine drives slowly
+    let simAngle = 0;
+    setInterval(() => {
+      // Passive telemetry breathing to keep HUD alive
+      simAngle = (simAngle + 0.5) % 360;
+    }, 100);
+
+  })();
+</script></main><footer class="w-full bg-surface-container-low/70 py-space-lg"><div class="w-full px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-hud text-label-hud"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[16px] text-primary-container">sports_esports</span><span>PHYSICS ENGINE // RAPID CAR RIG V2.4</span></div><div class="flex items-center gap-space-md"><span>WASD / ARROWS TO DRIVE</span><span>SPACE FOR HANDBRAKE</span><span>R TO RESPAWN</span></div><div><span>© 2025 MOTO.WORLD INTERACTIVE LAB</span></div></div></footer></body></html>
