@@ -48,8 +48,8 @@
     id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#907067", "error": "#ba1a1a", "tertiary-container": "#00a572", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "primary-container": "#ff5722", "on-secondary": "#ffffff", "secondary-fixed": "#d8e3fb", "on-primary": "#ffffff", "surface-container": "#f0eee7", "inverse-primary": "#ffb5a0", "inverse-surface": "#31312c", "secondary": "#545f73", "on-error": "#ffffff", "inverse-on-surface": "#f3f0e9", "surface-bright": "#fcf9f2", "surface-container-high": "#ebe8e1", "on-tertiary": "#ffffff", "secondary-container": "#d5e0f8", "on-secondary-fixed": "#111c2d", "on-surface": "#1c1c18", "on-background": "#1c1c18", "surface": "#fcf9f2", "tertiary-fixed-dim": "#4edea3", "outline-variant": "#e4beb4", "surface-container-low": "#f6f3ec", "on-tertiary-fixed": "#002113", "on-primary-fixed": "#3b0900", "tertiary": "#006c49", "on-primary-container": "#541200", "on-primary-fixed-variant": "#862200", "surface-variant": "#e5e2db", "primary-fixed": "#ffdbd1", "on-secondary-fixed-variant": "#3c475a", "primary": "#b02f00", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#00311f", "background": "#fcf9f2", "on-tertiary-fixed-variant": "#005236", "secondary-fixed-dim": "#bcc7de", "on-surface-variant": "#5b4039", "surface-tint": "#b02f00", "surface-container-highest": "#e5e2db", "surface-dim": "#dcdad3", "on-error-container": "#93000a", "on-secondary-container": "#586377", "primary-fixed-dim": "#ffb5a0" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "margin-desktop": "2.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-xs": "0.25rem", "margin-tablet": "1.5rem", "space-lg": "1.5rem", "space-md": "1rem", "margin": "1rem", "space-sm": "0.5rem", "space-xl": "2.5rem" }, "fontFamily": { "display-xl": ["Space Grotesk"], "headline-lg-mobile": ["Space Grotesk"], "label-arcade": ["Space Grotesk"], "body-sm": ["Plus Jakarta Sans"], "label-hud": ["JetBrains Mono"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Space Grotesk"], "label-code": ["JetBrains Mono"], "headline-md": ["Space Grotesk"], "headline-lg": ["Space Grotesk"], "display-xl-mobile": ["Space Grotesk"] }, "fontSize": { "display-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-arcade": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "500" }], "label-hud": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "500" }], "headline-sm": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "label-code": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display-xl-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script>
 </head>
 
-<body class="bg-[#7ec850] font-body-md text-on-surface antialiased overflow-hidden select-none">
-  <main class="w-full h-screen relative overflow-hidden bg-[#7ec850]">
+<body class="bg-[#e6c98e] font-body-md text-on-surface antialiased overflow-hidden select-none">
+  <main class="w-full h-screen relative overflow-hidden bg-[#e6c98e]">
     <div class="flex flex-col w-full relative h-full overflow-hidden select-none">
       <!-- 3D Three.js Viewport Container -->
       <div class="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-auto" id="threejs-container">
@@ -67,11 +67,11 @@
                 const height = container.clientHeight || window.innerHeight;
 
                 const scene = new THREE.Scene();
-                // Vibrant lush meadow background & subtle atmospheric fog
-                scene.background = new THREE.Color(0x7ec850);
-                scene.fog = new THREE.FogExp2(0x7ec850, 0.011);
+                // Simple green landscape
+                scene.background = new THREE.Color(0xe6c98e);
+                scene.fog = new THREE.FogExp2(0xe6c98e, 0.011);
 
-                // Isometric style camera
+               //gamera
                 const aspect = width / height;
                 const d = 16;
                 const camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 1, 1000);
@@ -85,11 +85,11 @@
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 container.appendChild(renderer.domElement);
 
-                // Soft Warm Daylight Lighting
-                const ambientLight = new THREE.AmbientLight(0xf4ffe0, 0.95);
+                //havalı ısıklandıröma
+                const ambientLight = new THREE.AmbientLight(0xfff4e0, 0.95);
                 scene.add(ambientLight);
 
-                const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4d7c0f, 0.7);
+                const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8a6a35, 0.7);
                 scene.add(hemiLight);
 
                 const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
@@ -107,68 +107,144 @@
                 dirLight.shadow.bias = -0.0005;
                 scene.add(dirLight);
 
-                // Ground plane: Vibrant Lush Green Meadow (not white)
+                // Desert sand base (follows the bike, so the whole map is sand)
                 const groundGeo = new THREE.PlaneGeometry(240, 240);
-                const groundMat = new THREE.MeshLambertMaterial({ color: 0x65a30d }); // Rich meadow green
+                const groundMat = new THREE.MeshBasicMaterial({ color: 0xdcb878 });
                 const ground = new THREE.Mesh(groundGeo, groundMat);
                 ground.rotation.x = -Math.PI / 2;
                 ground.receiveShadow = true;
                 scene.add(ground);
 
-                // Asphalt Track (Circular / Looped Circuit with curves)
-                const trackMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-                const kerbRed = new THREE.MeshLambertMaterial({ color: 0xef4444 });
-                const kerbWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+                // ==========================================
+                // ASPHALT ROAD (drawn from the sketch)
+                // ==========================================
+                // World size: playable square of WORLD_HALF*2 units per side.
+                const WORLD_HALF = 100;
 
-                // Outer asphalt loop
-                const outerRingGeo = new THREE.RingGeometry(14, 23, 64);
-                const track = new THREE.Mesh(outerRingGeo, trackMat);
-                track.rotation.x = -Math.PI / 2;
-                track.position.y = 0.02;
-                track.receiveShadow = true;
-                scene.add(track);
+                // The sketch: black square = fence. Coordinates below are the
+                // sketch's pixels; edit ROAD_PATHS to change the route.
+                const SKETCH = { x0: 63, y0: 22, w: 450, h: 436 };
+                const ROAD_PATHS = [
+                  [[96, 257], [97, 433], [485, 435], [487, 100]], // outer loop (left, bottom, right)
+                  [[487, 100], [96, 257]],                        // long diagonal
+                  [[487, 100], [290, 261]],                       // short diagonal
+                  [[96, 257], [485, 260]],                        // main horizontal
+                  [[290, 261], [290, 434]],                       // middle vertical
+                  [[396, 259], [391, 435]],                       // right vertical
+                  [[98, 327], [228, 327], [228, 434]]             // inner L
+                ];
+                const BIKE_WIDTH = 1.2;                 // handlebar width
+                const ROAD_W = BIKE_WIDTH * 4;          // road is 4x the bike width
+                const CORNER_RADIUS = 14;               // curve radius of bends (world units)
+                const JUNCTION_RADIUS = 5;              // rounding of junction corners (world units)
 
-                // Inner track connecting road
-                const straightRoadGeo = new THREE.PlaneGeometry(8, 28);
-                const straightRoad = new THREE.Mesh(straightRoadGeo, trackMat);
-                straightRoad.rotation.x = -Math.PI / 2;
-                straightRoad.position.set(0, 0.02, 0);
-                straightRoad.receiveShadow = true;
-                scene.add(straightRoad);
+                function sketchToWorld(px, py) {
+                  return [
+                    ((px - SKETCH.x0) / SKETCH.w - 0.5) * 2 * WORLD_HALF,
+                    ((py - SKETCH.y0) / SKETCH.h - 0.5) * 2 * WORLD_HALF
+                  ];
+                }
 
-                // Checkered Start/Finish Line
-                const checkGroup = new THREE.Group();
-                for (let i = 0; i < 8; i++) {
-                  for (let j = 0; j < 2; j++) {
-                    const tileGeo = new THREE.PlaneGeometry(1.1, 1.1);
-                    const tileMat = (i + j) % 2 === 0 ? kerbWhite : trackMat;
-                    const tile = new THREE.Mesh(tileGeo, tileMat);
-                    tile.rotation.x = -Math.PI / 2;
-                    tile.position.set(-3.85 + i * 1.1, 0.04, 18.5 + j * 1.1);
-                    checkGroup.add(tile);
+                // Squared euclidean distance transform (Felzenszwalb). 0 = feature, 1e9 = empty.
+                function edtSquared(grid, w, h) {
+                  const n = Math.max(w, h);
+                  const f = new Float64Array(n), d = new Float64Array(n), z = new Float64Array(n + 1), v = new Int32Array(n);
+                  function run(len) {
+                    let k = 0;
+                    v[0] = 0; z[0] = -1e30; z[1] = 1e30;
+                    for (let q = 1; q < len; q++) {
+                      let s;
+                      for (; ;) {
+                        const vk = v[k];
+                        s = ((f[q] + q * q) - (f[vk] + vk * vk)) / (2 * q - 2 * vk);
+                        if (s <= z[k]) k--; else break;
+                      }
+                      k++; v[k] = q; z[k] = s; z[k + 1] = 1e30;
+                    }
+                    k = 0;
+                    for (let q = 0; q < len; q++) {
+                      while (z[k + 1] < q) k++;
+                      const vk = v[k];
+                      d[q] = (q - vk) * (q - vk) + f[vk];
+                    }
+                  }
+                  for (let x = 0; x < w; x++) {
+                    for (let y = 0; y < h; y++) f[y] = grid[y * w + x];
+                    run(h);
+                    for (let y = 0; y < h; y++) grid[y * w + x] = d[y];
+                  }
+                  for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) f[x] = grid[y * w + x];
+                    run(w);
+                    for (let x = 0; x < w; x++) grid[y * w + x] = d[x];
                   }
                 }
-                scene.add(checkGroup);
 
-                // Red & White Kerbs around the corners
-                for (let a = 0; a < Math.PI * 2; a += 0.12) {
-                  const isRed = Math.floor(a * 8) % 2 === 0;
-                  const mat = isRed ? kerbRed : kerbWhite;
-                  // Inner kerb
-                  const k1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 1.2), mat);
-                  k1.position.set(Math.cos(a) * 13.8, 0.06, Math.sin(a) * 13.8);
-                  k1.rotation.y = -a;
-                  k1.castShadow = true;
-                  k1.receiveShadow = true;
-                  scene.add(k1);
-                  // Outer kerb
-                  const k2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 1.6), mat);
-                  k2.position.set(Math.cos(a) * 23.2, 0.06, Math.sin(a) * 23.2);
-                  k2.rotation.y = -a;
-                  k2.castShadow = true;
-                  k2.receiveShadow = true;
-                  scene.add(k2);
-                }
+                (function buildRoad() {
+                  const S = 2048;
+                  const k = S / (WORLD_HALF * 2);      // canvas pixels per world unit
+                  const cv = document.createElement('canvas');
+                  cv.width = cv.height = S;
+                  const cx = cv.getContext('2d');
+                  const toCanvas = ([px, py]) => {
+                    const [wx, wz] = sketchToWorld(px, py);
+                    return [(wx + WORLD_HALF) * k, (wz + WORLD_HALF) * k];
+                  };
+
+                  // 1) stroke the route; bends become smooth arcs
+                  cx.strokeStyle = '#fff';
+                  cx.lineWidth = ROAD_W * k;
+                  cx.lineJoin = 'round';
+                  cx.lineCap = 'round';
+                  ROAD_PATHS.forEach(path => {
+                    const pts = path.map(toCanvas);
+                    cx.beginPath();
+                    cx.moveTo(pts[0][0], pts[0][1]);
+                    for (let i = 1; i < pts.length - 1; i++) {
+                      const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+                      const l0 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]);
+                      const l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+                      const t = Math.min(CORNER_RADIUS * k, l0 * 0.45, l2 * 0.45);
+                      cx.lineTo(p1[0] + (p0[0] - p1[0]) / l0 * t, p1[1] + (p0[1] - p1[1]) / l0 * t);
+                      cx.quadraticCurveTo(p1[0], p1[1], p1[0] + (p2[0] - p1[0]) / l2 * t, p1[1] + (p2[1] - p1[1]) / l2 * t);
+                    }
+                    const last = pts[pts.length - 1];
+                    cx.lineTo(last[0], last[1]);
+                    cx.stroke();
+                  });
+
+                  // 2) round the sharp inner corners where roads meet (morphological closing)
+                  const src = cx.getImageData(0, 0, S, S).data;
+                  const grid = new Float32Array(S * S);
+                  for (let i = 0; i < S * S; i++) grid[i] = src[i * 4 + 3] >= 128 ? 0 : 1e9;
+                  edtSquared(grid, S, S);
+                  const rc = JUNCTION_RADIUS * k;
+                  for (let i = 0; i < S * S; i++) grid[i] = grid[i] <= rc * rc ? 1e9 : 0;
+                  edtSquared(grid, S, S);
+
+                  // 3) asphalt colour with smooth anti-aliased edges
+                  const out = cx.createImageData(S, S);
+                  for (let i = 0; i < S * S; i++) {
+                    const a = Math.min(1, Math.max(0, Math.sqrt(grid[i]) - rc + 0.5));
+                    out.data[i * 4] = 0x30; out.data[i * 4 + 1] = 0x34; out.data[i * 4 + 2] = 0x3b;
+                    out.data[i * 4 + 3] = Math.round(a * 255);
+                  }
+                  cx.putImageData(out, 0, 0);
+
+                  const roadTex = new THREE.CanvasTexture(cv);
+                  roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                  const roadMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(WORLD_HALF * 2, WORLD_HALF * 2),
+                    new THREE.MeshBasicMaterial({ map: roadTex, transparent: true, depthWrite: false })
+                  );
+                  roadMesh.rotation.x = -Math.PI / 2;
+                  roadMesh.position.y = 0.05;
+                  scene.add(roadMesh);
+                })();
+
+                // Start on the bottom road, heading right
+                const [START_X, START_Z] = sketchToWorld(150, 434);
+
 
                 // ==========================================
                 // LOW-POLY RACING MOTORCYCLE (Bruno Simon style)
@@ -323,9 +399,67 @@
                 bikeGroup.add(rider);
 
                 // Initial Bike Position on track
-                bikeGroup.position.set(0, 0, 18.5);
+                bikeGroup.position.set(START_X, 0, START_Z);
                 bikeGroup.rotation.y = Math.PI / 2;
                 scene.add(bikeGroup);
+
+
+                // ==========================================
+                // WIRE FENCE around the world boundary
+                // ==========================================
+                const FENCE_H = 2.4;
+                const FENCE_LEN = WORLD_HALF * 2;
+                const meshCanvas = document.createElement('canvas');
+                meshCanvas.width = meshCanvas.height = 64;
+                const fctx = meshCanvas.getContext('2d');
+                fctx.strokeStyle = '#59606b';
+                fctx.lineWidth = 4;
+                fctx.beginPath();
+                fctx.moveTo(0, 32); fctx.lineTo(32, 0); fctx.lineTo(64, 32); fctx.lineTo(32, 64); fctx.closePath();
+                fctx.stroke();
+                const meshTex = new THREE.CanvasTexture(meshCanvas);
+                meshTex.wrapS = meshTex.wrapT = THREE.RepeatWrapping;
+                meshTex.repeat.set(FENCE_LEN / 1.2, FENCE_H / 1.2);
+                const wireMat = new THREE.MeshBasicMaterial({ map: meshTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
+                const railMat = new THREE.MeshLambertMaterial({ color: 0x8b929c, flatShading: true });
+                const postMat = new THREE.MeshLambertMaterial({ color: 0x6b4f35, flatShading: true });
+
+                const fenceSides = [
+                  { x: 0, z: -WORLD_HALF, ry: 0 },
+                  { x: 0, z: WORLD_HALF, ry: 0 },
+                  { x: -WORLD_HALF, z: 0, ry: Math.PI / 2 },
+                  { x: WORLD_HALF, z: 0, ry: Math.PI / 2 }
+                ];
+                fenceSides.forEach(side => {
+                  const wire = new THREE.Mesh(new THREE.PlaneGeometry(FENCE_LEN, FENCE_H), wireMat);
+                  wire.position.set(side.x, FENCE_H / 2, side.z);
+                  wire.rotation.y = side.ry;
+                  scene.add(wire);
+                  [FENCE_H, 0.05].forEach(y => {
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(FENCE_LEN, 0.08, 0.08), railMat);
+                    rail.position.set(side.x, y, side.z);
+                    rail.rotation.y = side.ry;
+                    scene.add(rail);
+                  });
+                });
+
+                const POST_STEP = 4;
+                const postsPerSide = FENCE_LEN / POST_STEP + 1;
+                const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.11, FENCE_H + 0.3, 6), postMat, postsPerSide * 4);
+                posts.frustumCulled = false;
+                posts.castShadow = true;
+                const postDummy = new THREE.Object3D();
+                let postIdx = 0;
+                for (let i = 0; i < postsPerSide; i++) {
+                  const t = -WORLD_HALF + i * POST_STEP;
+                  [[t, -WORLD_HALF], [t, WORLD_HALF], [-WORLD_HALF, t], [WORLD_HALF, t]].forEach(([px, pz]) => {
+                    postDummy.position.set(px, (FENCE_H + 0.3) / 2, pz);
+                    postDummy.updateMatrix();
+                    posts.setMatrixAt(postIdx++, postDummy.matrix);
+                  });
+                }
+                posts.instanceMatrix.needsUpdate = true;
+                scene.add(posts);
 
                 // Physics & controls
                 const state = {
@@ -367,7 +501,7 @@
                   if (state.keys[dir] !== undefined) state.keys[dir] = pressed;
                 };
                 window.resetMoto = function () {
-                  bikeGroup.position.set(0, 0, 18.5);
+                  bikeGroup.position.set(START_X, 0, START_Z);
                   bikeGroup.rotation.set(0, Math.PI / 2, 0);
                   state.speed = 0;
                 };
@@ -424,6 +558,15 @@
                   bikeGroup.position.x += Math.sin(bikeGroup.rotation.y) * state.speed;
                   bikeGroup.position.z += Math.cos(bikeGroup.rotation.y) * state.speed;
 
+                  // World boundary: the fence stops the bike
+                  const LIM = WORLD_HALF - 1.0;
+                  let hitFence = false;
+                  if (bikeGroup.position.x > LIM) { bikeGroup.position.x = LIM; hitFence = true; }
+                  if (bikeGroup.position.x < -LIM) { bikeGroup.position.x = -LIM; hitFence = true; }
+                  if (bikeGroup.position.z > LIM) { bikeGroup.position.z = LIM; hitFence = true; }
+                  if (bikeGroup.position.z < -LIM) { bikeGroup.position.z = -LIM; hitFence = true; }
+                  if (hitFence) state.speed *= 0.5;
+
                   // Wheel animation
                   frontWheel.rotation.x += state.speed * 2.5;
                   rearWheel.rotation.x += state.speed * 2.5;
@@ -451,6 +594,10 @@
                     window.dispatchEvent(event);
                   }
 
+                  // Keep the sand under the bike
+                  ground.position.x = bikeGroup.position.x;
+                  ground.position.z = bikeGroup.position.z;
+
                   renderer.render(scene, camera);
                 }
 
@@ -459,141 +606,14 @@
             })();
           </script>
         </div>
-        <!-- STITCH_THREEJS_END:ANIMATION_8 -->
-      </div>
-      <!-- HUD Overlays Array (Four Anchored Corners) -->
-      <div class="relative z-10 w-full h-full pointer-events-none p-4 md:p-6 flex flex-col justify-between">
-        <!-- TOP ROW: Vehicle Telemetry & Speedometer -->
-        <div class="w-full flex items-start justify-between gap-space-md">
-          <!-- Top Left: Minimalist Retro Cockpit & Speedometer -->
-          <div class="pointer-events-auto flex flex-col gap-2">
-            <div
-              class="bg-surface-container-lowest/90 backdrop-blur-md px-4 py-2.5 rounded-lg shadow-lg border border-surface-container/60 flex items-center gap-4">
-              <div class="flex items-baseline gap-1">
-                <span class="font-display-xl text-3xl font-bold text-on-surface tracking-tight" id="hud-speed">0</span>
-                <span class="font-label-hud text-label-hud text-secondary uppercase font-bold">KM/H</span>
-              </div>
-              <div class="h-6 w-px bg-surface-container-highest"></div>
-              <div class="flex items-center gap-1.5 font-label-hud text-xs">
-                <span class="text-secondary font-medium">GEAR</span>
-                <span class="font-bold text-primary px-1.5 py-0.5 rounded bg-surface-container text-xs"
-                  id="hud-gear">1</span>
-              </div>
-              <button
-                class="ml-1 text-secondary hover:text-primary transition-colors flex items-center gap-1 text-[11px] font-label-hud bg-surface-container px-2 py-1 rounded"
-                id="btn-reset" title="Respawn / Reset">
-                <span class="material-symbols-outlined text-[14px]">refresh</span>
-                <span>RESET</span>
-              </button>
-            </div>
-            <!-- Dynamic Tachometer Strip -->
-            <div
-              class="bg-surface-container-lowest/85 backdrop-blur-sm p-space-xs rounded-lg shadow-md flex items-center gap-1.5 w-60 border border-surface-container/40">
-              <div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden flex">
-                <div class="h-full bg-tertiary-container transition-all duration-75" id="hud-rpm-bar"
-                  style="width: 10%;"></div>
-              </div>
-              <span class="font-label-hud text-label-hud text-secondary shrink-0 font-bold">RPM</span>
-            </div>
-          </div>
-          <!-- Top Right: Interactive Project Checkpoints -->
-          <div class="pointer-events-auto flex flex-col gap-space-xs items-end">
-            <div
-              class="bg-surface-container-lowest/90 backdrop-blur-md p-3 rounded-lg shadow-xl border border-surface-container/60 flex flex-col gap-2 min-w-[210px]">
-              <div class="flex items-center justify-between border-b border-surface-container pb-1.5">
-                <span class="font-label-arcade text-[11px] uppercase tracking-wider text-secondary font-bold">WORLD
-                  STATIONS</span>
-                <span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
-              </div>
-              <div
-                class="flex items-center justify-between px-2.5 py-1.5 rounded-DEFAULT bg-surface-container-low text-xs font-label-hud transition-colors"
-                id="station-01">
-                <span class="font-bold">01 // CODE LAB</span>
-                <span class="check-dot w-2 h-2 rounded-full bg-primary-container"></span>
-              </div>
-              <div
-                class="flex items-center justify-between px-2.5 py-1.5 rounded-DEFAULT bg-surface-container-low text-xs font-label-hud transition-colors"
-                id="station-02">
-                <span class="font-bold">02 // ABOUT RIG</span>
-                <span class="check-dot w-2 h-2 rounded-full bg-secondary"></span>
-              </div>
-              <div
-                class="flex items-center justify-between px-2.5 py-1.5 rounded-DEFAULT bg-surface-container-low text-xs font-label-hud transition-colors"
-                id="station-03">
-                <span class="font-bold">03 // EXPERIMENTS</span>
-                <span class="check-dot w-2 h-2 rounded-full bg-tertiary-container"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- BOTTOM ROW: Controls Legend + Centered Hint + Stylized Mini-Map -->
-        <div class="w-full flex items-end justify-between gap-space-md mb-8">
-          <!-- Bottom Left: Tactile WASD Gamepad & Control Legends -->
-          <div class="pointer-events-auto flex items-end gap-3">
-            <div
-              class="bg-surface-container-lowest/90 backdrop-blur-md p-3 rounded-xl shadow-lg border border-surface-container/60 flex flex-col items-center gap-1.5 select-none">
-              <button
-                class="w-9 h-9 rounded-lg bg-surface-container-high border-b-2 border-surface-variant flex items-center justify-center text-on-surface font-label-arcade text-xs font-bold active:translate-y-0.5 active:border-b-0 shadow-sm transition-all hover:bg-surface-variant"
-                id="btn-up">W</button>
-              <div class="flex items-center gap-1.5">
-                <button
-                  class="w-9 h-9 rounded-lg bg-surface-container-high border-b-2 border-surface-variant flex items-center justify-center text-on-surface font-label-arcade text-xs font-bold active:translate-y-0.5 active:border-b-0 shadow-sm transition-all hover:bg-surface-variant"
-                  id="btn-left">A</button>
-                <button
-                  class="w-9 h-9 rounded-lg bg-surface-container-high border-b-2 border-surface-variant flex items-center justify-center text-on-surface font-label-arcade text-xs font-bold active:translate-y-0.5 active:border-b-0 shadow-sm transition-all hover:bg-surface-variant"
-                  id="btn-down">S</button>
-                <button
-                  class="w-9 h-9 rounded-lg bg-surface-container-high border-b-2 border-surface-variant flex items-center justify-center text-on-surface font-label-arcade text-xs font-bold active:translate-y-0.5 active:border-b-0 shadow-sm transition-all hover:bg-surface-variant"
-                  id="btn-right">D</button>
-              </div>
-              <button
-                class="w-full py-1 mt-0.5 rounded-lg bg-surface-container border-b-2 border-surface-variant text-center text-on-surface-variant font-label-hud text-[10px] font-bold active:translate-y-0.5 active:border-b-0"
-                id="btn-space">SPACE [BOOST]</button>
-            </div>
-          </div>
-          <!-- Bottom Center: Animated Guidance Banner -->
-          <div
-            class="pointer-events-auto hidden md:flex items-center gap-space-sm bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-sm rounded-full shadow-lg border border-surface-container/60">
-            <span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-ping"></span>
-            <span class="font-label-arcade text-[11px] text-on-surface uppercase tracking-wide font-bold">DRIVE NEAR
-              COLORED STANDS TO TRIGGER INTERACTIVE PORTFOLIO LABS</span>
-          </div>
-          <!-- Bottom Right: Stylized Bruno Simon Asphalt Mini-Map -->
-          <div class="pointer-events-auto relative">
-            <div
-              class="bg-surface-container-lowest/90 backdrop-blur-md p-2.5 rounded-xl shadow-lg border border-surface-container/60 flex flex-col items-center gap-1.5">
-              <div
-                class="relative w-28 h-28 bg-[#5ea83b] rounded-lg overflow-hidden border border-black/10 flex items-center justify-center"
-                id="radar-canvas">
-                <!-- Mini track outline -->
-                <div
-                  class="w-20 h-20 rounded-full border-4 border-slate-700 bg-transparent flex items-center justify-center relative">
-                  <div class="w-1.5 h-6 bg-slate-700 absolute"></div>
-                  <!-- Checkpoints on map -->
-                  <div class="absolute w-2 h-2 rounded-full bg-[#ff5722] right-0 top-1/2 -translate-y-1"></div>
-                  <div class="absolute w-2 h-2 rounded-full bg-[#3b82f6] left-0 top-1/2 -translate-y-1"></div>
-                  <div class="absolute w-2 h-2 rounded-full bg-[#10b981] bottom-0 left-1/2 -translate-x-1"></div>
-                </div>
-                <!-- Player blip -->
-                <div
-                  class="absolute w-2.5 h-2.5 bg-primary rounded-full shadow border border-white transform transition-transform duration-75"
-                  id="player-blip"></div>
-              </div>
-              <div
-                class="flex items-center justify-between w-full font-label-hud text-[9px] text-secondary font-bold px-0.5">
-                <span id="coord-readout">GPS ACTIVE</span>
-                <span>MEADOW V2</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        
       </div>
       <!-- Bottom Status Bar -->
       <div
         class="absolute bottom-0 left-0 w-full z-20 bg-surface-container-lowest/80 backdrop-blur-md border-t border-surface-container/70 py-1.5 px-4 flex items-center justify-between text-on-surface-variant font-label-hud text-[11px]">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[15px] text-primary">sports_esports</span>
-          <span class="font-bold tracking-tight">RAPID MOTORCYCLE RIG // LUSH MEADOW</span>
+          <span class="font-bold tracking-tight">RAPID MOTORCYCLE RIG // DESERT DUNES</span>
         </div>
         <div class="hidden sm:flex items-center gap-4">
           <span>WASD / ARROWS TO DRIVE</span>
