@@ -134,9 +134,13 @@
                   [[98, 327], [228, 327], [228, 434]]             // inner L
                 ];
                 const BIKE_WIDTH = 1.2;                 // handlebar width
-                const ROAD_W = BIKE_WIDTH * 4;          // road is 4x the bike width
-                const CORNER_RADIUS = 14;               // curve radius of bends (world units)
-                const JUNCTION_RADIUS = 5;              // rounding of junction corners (world units)
+                const ROAD_W = BIKE_WIDTH * 8;          // asphalt width (8x the bike width)
+                const CURB_W = 1.6;                     // red/white curb strip width
+                const CURB_LEN = 3;                     // length of one red or white block
+                const CORNER_RADIUS = 16;               // curve radius of bends (world units)
+                const JUNCTION_RADIUS = 6;              // rounding of junction corners (world units)
+                const DASH_LEN = 3, DASH_GAP = 3;       // centre line dashes
+                const CURB_RED = '#ff3a1c', CURB_PINK = '#ff9fc8';
 
                 function sketchToWorld(px, py) {
                   return [
@@ -180,9 +184,11 @@
                   }
                 }
 
+                let roadMask = null;   // RGBA of the road texture, used to keep grass off the asphalt
                 (function buildRoad() {
                   const S = 2048;
                   const k = S / (WORLD_HALF * 2);      // canvas pixels per world unit
+                  const TOTAL_W = ROAD_W + CURB_W * 2; // asphalt + curb strips on both sides
                   const cv = document.createElement('canvas');
                   cv.width = cv.height = S;
                   const cx = cv.getContext('2d');
@@ -190,46 +196,135 @@
                     const [wx, wz] = sketchToWorld(px, py);
                     return [(wx + WORLD_HALF) * k, (wz + WORLD_HALF) * k];
                   };
-
-                  // 1) stroke the route; bends become smooth arcs
-                  cx.strokeStyle = '#fff';
-                  cx.lineWidth = ROAD_W * k;
-                  cx.lineJoin = 'round';
-                  cx.lineCap = 'round';
-                  ROAD_PATHS.forEach(path => {
-                    const pts = path.map(toCanvas);
+                  const STEP = 0.25 * k;
+                  const strokePoly = (pts) => {
                     cx.beginPath();
                     cx.moveTo(pts[0][0], pts[0][1]);
+                    for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]);
+                    cx.stroke();
+                  };
+
+                  // dense centre lines; bends become smooth arcs (kept separately for the curbs)
+                  const roads = ROAD_PATHS.map(path => {
+                    const pts = path.map(toCanvas);
+                    const dense = [], arcs = [];
+                    const addLine = (a, b) => {
+                      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP));
+                      for (let i = dense.length ? 1 : 0; i <= n; i++) dense.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+                    };
+                    const addArc = (a, c, b) => {
+                      const n = Math.max(8, Math.ceil((Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(b[0] - c[0], b[1] - c[1])) / STEP));
+                      const arc = [];
+                      for (let i = 0; i <= n; i++) {
+                        const t = i / n, u = 1 - t;
+                        const q = [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+                        arc.push(q);
+                        if (i > 0) dense.push(q);
+                      }
+                      arcs.push(arc);
+                    };
+                    let cur = pts[0];
                     for (let i = 1; i < pts.length - 1; i++) {
                       const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
                       const l0 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]);
                       const l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
                       const t = Math.min(CORNER_RADIUS * k, l0 * 0.45, l2 * 0.45);
-                      cx.lineTo(p1[0] + (p0[0] - p1[0]) / l0 * t, p1[1] + (p0[1] - p1[1]) / l0 * t);
-                      cx.quadraticCurveTo(p1[0], p1[1], p1[0] + (p2[0] - p1[0]) / l2 * t, p1[1] + (p2[1] - p1[1]) / l2 * t);
+                      const ta = [p1[0] + (p0[0] - p1[0]) / l0 * t, p1[1] + (p0[1] - p1[1]) / l0 * t];
+                      const tb = [p1[0] + (p2[0] - p1[0]) / l2 * t, p1[1] + (p2[1] - p1[1]) / l2 * t];
+                      addLine(cur, ta);
+                      addArc(ta, p1, tb);
+                      cur = tb;
                     }
-                    const last = pts[pts.length - 1];
-                    cx.lineTo(last[0], last[1]);
-                    cx.stroke();
+                    addLine(cur, pts[pts.length - 1]);
+                    return { dense, arcs };
                   });
 
-                  // 2) round the sharp inner corners where roads meet (morphological closing)
-                  const src = cx.getImageData(0, 0, S, S).data;
+                  // 1) road shape (asphalt + curb width), then round the junction corners
+                  cx.clearRect(0, 0, S, S);
+                  cx.strokeStyle = '#fff';
+                  cx.lineWidth = TOTAL_W * k;
+                  cx.lineJoin = 'round';
+                  cx.lineCap = 'round';
+                  roads.forEach(r => strokePoly(r.dense));
+                  const shape = cx.getImageData(0, 0, S, S).data;
                   const grid = new Float32Array(S * S);
-                  for (let i = 0; i < S * S; i++) grid[i] = src[i * 4 + 3] >= 128 ? 0 : 1e9;
+                  for (let i = 0; i < S * S; i++) grid[i] = shape[i * 4 + 3] >= 128 ? 0 : 1e9;
                   edtSquared(grid, S, S);
                   const rc = JUNCTION_RADIUS * k;
                   for (let i = 0; i < S * S; i++) grid[i] = grid[i] <= rc * rc ? 1e9 : 0;
-                  edtSquared(grid, S, S);
+                  edtSquared(grid, S, S);          // sqrt(grid) - rc = distance inside the road shape
 
-                  // 3) asphalt colour with smooth anti-aliased edges
+                  // 2) red / white stripes, only along the bends
+                  cx.clearRect(0, 0, S, S);
+                  cx.lineCap = 'butt';
+                  cx.lineJoin = 'round';
+                  cx.lineWidth = (TOTAL_W + 3) * k;
+                  roads.forEach(r => r.arcs.forEach(arc => {
+                    let len = 0, idx = 0, seg = [arc[0]];
+                    for (let i = 1; i < arc.length; i++) {
+                      len += Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]);
+                      seg.push(arc[i]);
+                      if (len >= CURB_LEN * k || i === arc.length - 1) {
+                        cx.strokeStyle = idx % 2 === 0 ? CURB_RED : CURB_PINK;
+                        strokePoly(seg);
+                        idx++; len = 0; seg = [arc[i]];
+                      }
+                    }
+                  }));
+                  const stripes = cx.getImageData(0, 0, S, S).data;
+
+                  // 3) compose asphalt + curbs with anti-aliased edges
+                  cx.clearRect(0, 0, S, S);
                   const out = cx.createImageData(S, S);
+                  const cw = CURB_W * k;
+                  const clamp01 = (x) => Math.min(1, Math.max(0, x));
                   for (let i = 0; i < S * S; i++) {
-                    const a = Math.min(1, Math.max(0, Math.sqrt(grid[i]) - rc + 0.5));
-                    out.data[i * 4] = 0x30; out.data[i * 4 + 1] = 0x34; out.data[i * 4 + 2] = 0x3b;
+                    const dS = Math.sqrt(grid[i]) - rc;
+                    let r = 0x30, g = 0x34, b = 0x3b, a;
+                    if (stripes[i * 4 + 3] >= 128) {
+                      const t = clamp01(dS - cw + 0.5);       // 0 = curb colour, 1 = asphalt
+                      r = stripes[i * 4] + (r - stripes[i * 4]) * t;
+                      g = stripes[i * 4 + 1] + (g - stripes[i * 4 + 1]) * t;
+                      b = stripes[i * 4 + 2] + (b - stripes[i * 4 + 2]) * t;
+                      a = clamp01(dS + 0.5);
+                    } else {
+                      a = clamp01(dS - cw + 0.5);
+                    }
+                    out.data[i * 4] = r; out.data[i * 4 + 1] = g; out.data[i * 4 + 2] = b;
                     out.data[i * 4 + 3] = Math.round(a * 255);
                   }
                   cx.putImageData(out, 0, 0);
+                  roadMask = out.data;
+
+                  // 4) dashed centre line (trimmed so it stops before junctions)
+                  cx.strokeStyle = '#efe9dc';
+                  cx.lineWidth = 0.3 * k;
+                  cx.lineCap = 'butt';
+                  cx.beginPath();
+                  roads.forEach(r => {
+                    const dense = r.dense;
+                    const cum = [0];
+                    for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+                    const total = cum[cum.length - 1];
+                    const start = (TOTAL_W / 2 + 2) * k, end = total - start;
+                    let j = 0;
+                    const pointAt = (d) => {
+                      while (j < cum.length - 2 && cum[j + 1] < d) j++;
+                      const t = (d - cum[j]) / ((cum[j + 1] - cum[j]) || 1);
+                      return [dense[j][0] + (dense[j + 1][0] - dense[j][0]) * t, dense[j][1] + (dense[j + 1][1] - dense[j][1]) * t];
+                    };
+                    for (let d0 = start; d0 + DASH_LEN * k * 0.5 < end; d0 += (DASH_LEN + DASH_GAP) * k) {
+                      const d1 = Math.min(d0 + DASH_LEN * k, end);
+                      const p0 = pointAt(d0);
+                      const mid = [];
+                      for (let m = j + 1; m < cum.length && cum[m] < d1; m++) mid.push(dense[m]);
+                      const p1 = pointAt(d1);
+                      cx.moveTo(p0[0], p0[1]);
+                      mid.forEach(q => cx.lineTo(q[0], q[1]));
+                      cx.lineTo(p1[0], p1[1]);
+                    }
+                  });
+                  cx.stroke();
 
                   const roadTex = new THREE.CanvasTexture(cv);
                   roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -244,6 +339,204 @@
 
                 // Start on the bottom road, heading right
                 const [START_X, START_Z] = sketchToWorld(150, 434);
+
+                // ==========================================
+                // GRASS BORDER along the inside of the fence
+                // ==========================================
+                (function buildGrassBorder() {
+                  const BASE_W = ROAD_W;               // strip width = road width
+                  const FADE = 2.5;                    // soft, tufty fringe beyond the edge
+                  const DENSITY = 9;                   // blades per square unit (dense, no gaps)
+                  const MAX = Math.ceil(4 * WORLD_HALF * 2 * (BASE_W * 1.35 + FADE) * DENSITY);
+                  const maskK = 2048 / (WORLD_HALF * 2);
+
+                  let seed = 20241;
+                  const rand = () => {
+                    seed = (seed + 0x6D2B79F5) | 0;
+                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                  };
+                  const onRoad = (x, z) => {
+                    if (!roadMask) return false;
+                    const ix = Math.floor((x + WORLD_HALF) * maskK), iz = Math.floor((z + WORLD_HALF) * maskK);
+                    if (ix < 0 || iz < 0 || ix >= 2048 || iz >= 2048) return false;
+                    return roadMask[(iz * 2048 + ix) * 4 + 3] > 20;
+                  };
+                  // wavy, irregular inner edge of the strip
+                  const stripWidth = (s, ph) =>
+                    BASE_W * (1 + 0.20 * Math.sin(s * 0.11 + ph) + 0.14 * Math.sin(s * 0.37 + ph * 2.3) + 0.08 * Math.sin(s * 0.9 + ph * 3.7));
+
+                  const geo = new THREE.ConeGeometry(0.5, 1, 3, 1, true);
+                  geo.translate(0, 0.5, 0);
+                  const gp = geo.attributes.position, gc = [];
+                  for (let i = 0; i < gp.count; i++) {
+                    const t = gp.getY(i);                // dark at the root, bright at the tip
+                    gc.push(0.45 + 0.55 * t, 0.5 + 0.5 * t, 0.4 + 0.6 * t);   // warm brown root -> gold tip
+                  }
+                  geo.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
+                  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+                  const mesh = new THREE.InstancedMesh(geo, mat, MAX);
+                  mesh.frustumCulled = false;
+
+                  // same greens as the forest grass outside the fence
+                  const palette = [0x4f8a2e, 0x5d9b36, 0x6aa83f, 0x3f7a28, 0x7db548].map(c => new THREE.Color(c).multiplyScalar(0.72));
+                  const dummy = new THREE.Object3D();
+                  const phases = [0.0, 1.7, 3.1, 4.6];
+                  let n = 0;
+                  while (n < MAX) {
+                    const side = Math.floor(rand() * 4);
+                    const sPos = rand() * WORLD_HALF * 2;
+                    const w = stripWidth(sPos, phases[side]);
+                    const d = rand() * (w + FADE);
+                    let fall = 1;                                      // 1 inside the strip, fades to 0 past the edge
+                    if (d > w) {
+                      fall = 1 - (d - w) / FADE;
+                      if (rand() > fall * 0.55) continue;
+                    } else if (d > w - 1.2) {
+                      fall = 0.75 + 0.25 * (w - d) / 1.2;
+                    }
+                    let x, z;
+                    if (side === 0) { x = -WORLD_HALF + sPos; z = -WORLD_HALF + d; }
+                    else if (side === 1) { x = -WORLD_HALF + sPos; z = WORLD_HALF - d; }
+                    else if (side === 2) { x = -WORLD_HALF + d; z = -WORLD_HALF + sPos; }
+                    else { x = WORLD_HALF - d; z = -WORLD_HALF + sPos; }
+                    if (onRoad(x, z) || onRoad(x + 0.6, z) || onRoad(x - 0.6, z) || onRoad(x, z + 0.6) || onRoad(x, z - 0.6)) continue;
+
+                    const h = (1.1 + rand() * 0.9) * (0.35 + 0.65 * fall);
+                    const r = (0.8 + rand() * 0.5) * (0.55 + 0.45 * fall);
+                    dummy.position.set(x, 0.02, z);
+                    dummy.rotation.set((rand() - 0.5) * 0.45, rand() * Math.PI * 2, (rand() - 0.5) * 0.45);
+                    dummy.scale.set(r, h, r);
+                    dummy.updateMatrix();
+                    mesh.setMatrixAt(n, dummy.matrix);
+
+                    const tone = 0.5 + 0.5 * Math.sin(x * 0.13 + z * 0.09) * Math.sin(x * 0.05 - z * 0.07);
+                    const idx = Math.max(0, Math.min(palette.length - 1, Math.floor(tone * palette.length + (rand() - 0.5) * 2.2)));
+                    mesh.setColorAt(n, palette[idx]);
+                    n++;
+                  }
+                  mesh.count = n;
+                  mesh.instanceMatrix.needsUpdate = true;
+                  mesh.instanceColor.needsUpdate = true;
+                  scene.add(mesh);
+                })();
+
+                // ==========================================
+                // FOREST outside the fence: trees, bushes, grass
+                // ==========================================
+                (function buildForest() {
+                  const BELT = 55;                              // how far the forest reaches beyond the fence
+                  const OUT = WORLD_HALF + BELT;
+                  let seed = 777;
+                  const rand = () => {
+                    seed = (seed + 0x6D2B79F5) | 0;
+                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                  };
+                  const point = (minOff) => {
+                    for (; ;) {
+                      const x = (rand() * 2 - 1) * OUT, z = (rand() * 2 - 1) * OUT;
+                      if (Math.abs(x) < WORLD_HALF + minOff && Math.abs(z) < WORLD_HALF + minOff) continue;
+                      return [x, z];
+                    }
+                  };
+                  const cols = (list, k) => list.map(c => new THREE.Color(c).multiplyScalar(k));
+                  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+
+                  // forest floor
+                  const floorMat = new THREE.MeshBasicMaterial({ color: 0x35581f });
+                  [[0, -(WORLD_HALF + BELT / 2), OUT * 2, BELT], [0, WORLD_HALF + BELT / 2, OUT * 2, BELT],
+                   [-(WORLD_HALF + BELT / 2), 0, BELT, WORLD_HALF * 2], [WORLD_HALF + BELT / 2, 0, BELT, WORLD_HALF * 2]
+                  ].forEach(([fx, fz, fw, fd]) => {
+                    const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), floorMat);
+                    f.rotation.x = -Math.PI / 2;
+                    f.position.set(fx, 0.02, fz);
+                    scene.add(f);
+                  });
+
+                  const dummy = new THREE.Object3D();
+                  const flat = () => new THREE.MeshLambertMaterial({ flatShading: true });
+                  const make = (geo, n) => {
+                    const m = new THREE.InstancedMesh(geo, flat(), n);
+                    m.frustumCulled = false;
+                    scene.add(m);
+                    return m;
+                  };
+                  const put = (m, i, x, y, z, sx, sy, sz, ry, color) => {
+                    dummy.position.set(x, y, z);
+                    dummy.rotation.set(0, ry, 0);
+                    dummy.scale.set(sx, sy, sz);
+                    dummy.updateMatrix();
+                    m.setMatrixAt(i, dummy.matrix);
+                    m.setColorAt(i, color);
+                  };
+                  const done = (m, n) => { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; };
+
+                  // ---- trees ----
+                  const N_PINE = 3200, N_ROUND = 2600, N_TREE = N_PINE + N_ROUND;
+                  const trunkGeo = new THREE.CylinderGeometry(0.7, 1, 1, 5); trunkGeo.translate(0, 0.5, 0);
+                  const coneGeo = new THREE.ConeGeometry(1, 1, 6); coneGeo.translate(0, 0.5, 0);
+                  const crownGeo = new THREE.IcosahedronGeometry(1, 0);
+                  const trunks = make(trunkGeo, N_TREE);
+                  const pineLow = make(coneGeo, N_PINE);
+                  const pineUp = make(coneGeo, N_PINE);
+                  const crowns = make(crownGeo, N_ROUND);
+                  const trunkCols = cols([0x6b4a2b, 0x5a3d24, 0x7a5532], 0.7);
+                  const pineCols = cols([0x2f6b2f, 0x3d7d35, 0x2a5e2c, 0x357535], 0.75);
+                  const crownCols = cols([0x4f9a3a, 0x6bb044, 0x3f8a3a, 0x5aa83f, 0x7cbc4c], 0.72);
+                  for (let i = 0; i < N_PINE; i++) {
+                    const [x, z] = point(3.5);
+                    const s = 0.8 + rand() * 0.9, th = 1.4 * s, ry = rand() * 6.28;
+                    put(trunks, i, x, 0, z, 0.28 * s, th, 0.28 * s, ry, pick(trunkCols));
+                    const c = pick(pineCols);
+                    put(pineLow, i, x, th * 0.7, z, 1.7 * s, 3.6 * s, 1.7 * s, ry, c);
+                    put(pineUp, i, x, th * 0.7 + 2.0 * s, z, 1.2 * s, 3.0 * s, 1.2 * s, ry, c);
+                  }
+                  for (let i = 0; i < N_ROUND; i++) {
+                    const [x, z] = point(3.5);
+                    const s = 0.8 + rand() * 0.9, th = 1.8 * s;
+                    put(trunks, N_PINE + i, x, 0, z, 0.3 * s, th, 0.3 * s, rand() * 6.28, pick(trunkCols));
+                    put(crowns, i, x, th + 1.1 * s, z, 1.7 * s, 1.4 * s, 1.7 * s, rand() * 6.28, pick(crownCols));
+                  }
+                  done(trunks, N_TREE); done(pineLow, N_PINE); done(pineUp, N_PINE); done(crowns, N_ROUND);
+
+                  // ---- bushes ----
+                  const N_BUSH = 3800;
+                  const bushes = make(new THREE.IcosahedronGeometry(1, 0), N_BUSH);
+                  const bushCols = cols([0x4a8f35, 0x5c9f3e, 0x6fae48, 0x3f8030, 0x86b84f], 0.72);
+                  for (let i = 0; i < N_BUSH; i++) {
+                    const [x, z] = point(2.2);
+                    const s = 0.7 + rand() * 0.9;
+                    put(bushes, i, x, 0.35 * s, z, 1.1 * s, 0.8 * s, 1.1 * s, rand() * 6.28, pick(bushCols));
+                  }
+                  done(bushes, N_BUSH);
+
+                  // ---- grass tufts ----
+                  const N_GRASS = 140000;
+                  const gGeo = new THREE.ConeGeometry(0.5, 1, 3, 1, true);
+                  gGeo.translate(0, 0.5, 0);
+                  const gp = gGeo.attributes.position, gc = [];
+                  for (let i = 0; i < gp.count; i++) { const t = gp.getY(i); gc.push(0.45 + 0.55 * t, 0.5 + 0.5 * t, 0.4 + 0.6 * t); }
+                  gGeo.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
+                  const grass = new THREE.InstancedMesh(gGeo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), N_GRASS);
+                  grass.frustumCulled = false;
+                  const grassCols = cols([0x4f8a2e, 0x5d9b36, 0x6aa83f, 0x3f7a28, 0x7db548], 0.72);
+                  for (let i = 0; i < N_GRASS; i++) {
+                    const [x, z] = point(0.8);
+                    const h = 1.2 + rand() * 1.2, r = 1.5 + rand() * 0.7;
+                    dummy.position.set(x, 0.02, z);
+                    dummy.rotation.set((rand() - 0.5) * 0.4, rand() * 6.28, (rand() - 0.5) * 0.4);
+                    dummy.scale.set(r, h, r);
+                    dummy.updateMatrix();
+                    grass.setMatrixAt(i, dummy.matrix);
+                    grass.setColorAt(i, pick(grassCols));
+                  }
+                  grass.instanceMatrix.needsUpdate = true;
+                  grass.instanceColor.needsUpdate = true;
+                  scene.add(grass);
+                })();
 
 
                 // ==========================================
