@@ -138,7 +138,7 @@
                 const CURB_W = 1.6;                     // red/white curb strip width
                 const CURB_LEN = 3;                     // length of one red or white block
                 const CORNER_RADIUS = 16;               // curve radius of bends (world units)
-                const JUNCTION_RADIUS = 6;              // rounding of junction corners (world units)
+                const JUNCTION_RADIUS = 1;              // rounding of junction corners (world units)
                 const DASH_LEN = 3, DASH_GAP = 3;       // centre line dashes
                 const CURB_RED = '#ff3a1c', CURB_PINK = '#ff9fc8';
 
@@ -259,18 +259,21 @@
                   cx.lineCap = 'butt';
                   cx.lineJoin = 'round';
                   cx.lineWidth = (TOTAL_W + 3) * k;
-                  roads.forEach(r => r.arcs.forEach(arc => {
-                    let len = 0, idx = 0, seg = [arc[0]];
-                    for (let i = 1; i < arc.length; i++) {
-                      len += Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]);
-                      seg.push(arc[i]);
-                      if (len >= CURB_LEN * k || i === arc.length - 1) {
-                        cx.strokeStyle = idx % 2 === 0 ? CURB_RED : CURB_PINK;
-                        strokePoly(seg);
-                        idx++; len = 0; seg = [arc[i]];
+                  roads.forEach((r, pathIdx) => {
+                    if (pathIdx === 6) return; // benzinlik yanındaki iç-L virajında kırmızı şerit yok
+                    r.arcs.forEach(arc => {
+                      let len = 0, idx = 0, seg = [arc[0]];
+                      for (let i = 1; i < arc.length; i++) {
+                        len += Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]);
+                        seg.push(arc[i]);
+                        if (len >= CURB_LEN * k || i === arc.length - 1) {
+                          cx.strokeStyle = idx % 2 === 0 ? CURB_RED : CURB_PINK;
+                          strokePoly(seg);
+                          idx++; len = 0; seg = [arc[i]];
+                        }
                       }
-                    }
-                  }));
+                    });
+                  });
                   const stripes = cx.getImageData(0, 0, S, S).data;
 
                   // 3) compose asphalt + curbs with anti-aliased edges
@@ -340,87 +343,7 @@
                 // Start on the bottom road, heading right
                 const [START_X, START_Z] = sketchToWorld(150, 434);
 
-                // ==========================================
-                // GRASS BORDER along the inside of the fence
-                // ==========================================
-                (function buildGrassBorder() {
-                  const BASE_W = ROAD_W;               // strip width = road width
-                  const FADE = 2.5;                    // soft, tufty fringe beyond the edge
-                  const DENSITY = 9;                   // blades per square unit (dense, no gaps)
-                  const MAX = Math.ceil(4 * WORLD_HALF * 2 * (BASE_W * 1.35 + FADE) * DENSITY);
-                  const maskK = 2048 / (WORLD_HALF * 2);
-
-                  let seed = 20241;
-                  const rand = () => {
-                    seed = (seed + 0x6D2B79F5) | 0;
-                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-                  };
-                  const onRoad = (x, z) => {
-                    if (!roadMask) return false;
-                    const ix = Math.floor((x + WORLD_HALF) * maskK), iz = Math.floor((z + WORLD_HALF) * maskK);
-                    if (ix < 0 || iz < 0 || ix >= 2048 || iz >= 2048) return false;
-                    return roadMask[(iz * 2048 + ix) * 4 + 3] > 20;
-                  };
-                  // wavy, irregular inner edge of the strip
-                  const stripWidth = (s, ph) =>
-                    BASE_W * (1 + 0.20 * Math.sin(s * 0.11 + ph) + 0.14 * Math.sin(s * 0.37 + ph * 2.3) + 0.08 * Math.sin(s * 0.9 + ph * 3.7));
-
-                  const geo = new THREE.ConeGeometry(0.5, 1, 3, 1, true);
-                  geo.translate(0, 0.5, 0);
-                  const gp = geo.attributes.position, gc = [];
-                  for (let i = 0; i < gp.count; i++) {
-                    const t = gp.getY(i);                // dark at the root, bright at the tip
-                    gc.push(0.45 + 0.55 * t, 0.5 + 0.5 * t, 0.4 + 0.6 * t);   // warm brown root -> gold tip
-                  }
-                  geo.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
-                  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-                  const mesh = new THREE.InstancedMesh(geo, mat, MAX);
-                  mesh.frustumCulled = false;
-
-                  // same greens as the forest grass outside the fence
-                  const palette = [0x4f8a2e, 0x5d9b36, 0x6aa83f, 0x3f7a28, 0x7db548].map(c => new THREE.Color(c).multiplyScalar(0.72));
-                  const dummy = new THREE.Object3D();
-                  const phases = [0.0, 1.7, 3.1, 4.6];
-                  let n = 0;
-                  while (n < MAX) {
-                    const side = Math.floor(rand() * 4);
-                    const sPos = rand() * WORLD_HALF * 2;
-                    const w = stripWidth(sPos, phases[side]);
-                    const d = rand() * (w + FADE);
-                    let fall = 1;                                      // 1 inside the strip, fades to 0 past the edge
-                    if (d > w) {
-                      fall = 1 - (d - w) / FADE;
-                      if (rand() > fall * 0.55) continue;
-                    } else if (d > w - 1.2) {
-                      fall = 0.75 + 0.25 * (w - d) / 1.2;
-                    }
-                    let x, z;
-                    if (side === 0) { x = -WORLD_HALF + sPos; z = -WORLD_HALF + d; }
-                    else if (side === 1) { x = -WORLD_HALF + sPos; z = WORLD_HALF - d; }
-                    else if (side === 2) { x = -WORLD_HALF + d; z = -WORLD_HALF + sPos; }
-                    else { x = WORLD_HALF - d; z = -WORLD_HALF + sPos; }
-                    if (onRoad(x, z) || onRoad(x + 0.6, z) || onRoad(x - 0.6, z) || onRoad(x, z + 0.6) || onRoad(x, z - 0.6)) continue;
-
-                    const h = (1.1 + rand() * 0.9) * (0.35 + 0.65 * fall);
-                    const r = (0.8 + rand() * 0.5) * (0.55 + 0.45 * fall);
-                    dummy.position.set(x, 0.02, z);
-                    dummy.rotation.set((rand() - 0.5) * 0.45, rand() * Math.PI * 2, (rand() - 0.5) * 0.45);
-                    dummy.scale.set(r, h, r);
-                    dummy.updateMatrix();
-                    mesh.setMatrixAt(n, dummy.matrix);
-
-                    const tone = 0.5 + 0.5 * Math.sin(x * 0.13 + z * 0.09) * Math.sin(x * 0.05 - z * 0.07);
-                    const idx = Math.max(0, Math.min(palette.length - 1, Math.floor(tone * palette.length + (rand() - 0.5) * 2.2)));
-                    mesh.setColorAt(n, palette[idx]);
-                    n++;
-                  }
-                  mesh.count = n;
-                  mesh.instanceMatrix.needsUpdate = true;
-                  mesh.instanceColor.needsUpdate = true;
-                  scene.add(mesh);
-                })();
+                const stationColliders = [];
 
                 // ==========================================
                 // FOREST outside the fence: trees, bushes, grass
@@ -474,68 +397,421 @@
                   };
                   const done = (m, n) => { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; };
 
-                  // ---- trees ----
-                  const N_PINE = 3200, N_ROUND = 2600, N_TREE = N_PINE + N_ROUND;
-                  const trunkGeo = new THREE.CylinderGeometry(0.7, 1, 1, 5); trunkGeo.translate(0, 0.5, 0);
-                  const coneGeo = new THREE.ConeGeometry(1, 1, 6); coneGeo.translate(0, 0.5, 0);
-                  const crownGeo = new THREE.IcosahedronGeometry(1, 0);
-                  const trunks = make(trunkGeo, N_TREE);
-                  const pineLow = make(coneGeo, N_PINE);
-                  const pineUp = make(coneGeo, N_PINE);
-                  const crowns = make(crownGeo, N_ROUND);
-                  const trunkCols = cols([0x6b4a2b, 0x5a3d24, 0x7a5532], 0.7);
-                  const pineCols = cols([0x2f6b2f, 0x3d7d35, 0x2a5e2c, 0x357535], 0.75);
-                  const crownCols = cols([0x4f9a3a, 0x6bb044, 0x3f8a3a, 0x5aa83f, 0x7cbc4c], 0.72);
-                  for (let i = 0; i < N_PINE; i++) {
-                    const [x, z] = point(3.5);
-                    const s = 0.8 + rand() * 0.9, th = 1.4 * s, ry = rand() * 6.28;
-                    put(trunks, i, x, 0, z, 0.28 * s, th, 0.28 * s, ry, pick(trunkCols));
-                    const c = pick(pineCols);
-                    put(pineLow, i, x, th * 0.7, z, 1.7 * s, 3.6 * s, 1.7 * s, ry, c);
-                    put(pineUp, i, x, th * 0.7 + 2.0 * s, z, 1.2 * s, 3.0 * s, 1.2 * s, ry, c);
-                  }
-                  for (let i = 0; i < N_ROUND; i++) {
-                    const [x, z] = point(3.5);
-                    const s = 0.8 + rand() * 0.9, th = 1.8 * s;
-                    put(trunks, N_PINE + i, x, 0, z, 0.3 * s, th, 0.3 * s, rand() * 6.28, pick(trunkCols));
-                    put(crowns, i, x, th + 1.1 * s, z, 1.7 * s, 1.4 * s, 1.7 * s, rand() * 6.28, pick(crownCols));
-                  }
-                  done(trunks, N_TREE); done(pineLow, N_PINE); done(pineUp, N_PINE); done(crowns, N_ROUND);
+                  // ---- stylized leaf-cluster texture (alpha-tested crisp leaves) ----
+                  const leafCv = document.createElement('canvas');
+                  leafCv.width = leafCv.height = 128;
+                  const lcx = leafCv.getContext('2d');
+                  const drawLeaf = (cx, cy, rx, ry, ang, shade) => {
+                    lcx.save();
+                    lcx.translate(cx, cy);
+                    lcx.rotate(ang);
+                    lcx.fillStyle = `rgb(${shade},${shade},${shade})`;
+                    lcx.beginPath();
+                    lcx.moveTo(0, -ry);
+                    lcx.bezierCurveTo(rx, -ry * 0.45, rx, ry * 0.45, 0, ry);
+                    lcx.bezierCurveTo(-rx, ry * 0.45, -rx, -ry * 0.45, 0, -ry);
+                    lcx.fill();
+                    lcx.restore();
+                  };
+                  [
+                    [64, 64, 22, 34, 0.1, 245],
+                    [40, 52, 18, 30, -0.7, 230],
+                    [88, 50, 18, 30, 0.75, 255],
+                    [44, 84, 17, 28, -2.2, 225],
+                    [86, 82, 18, 28, 2.25, 240],
+                    [64, 34, 16, 26, -0.15, 255],
+                    [30, 68, 14, 22, -1.45, 235],
+                    [98, 66, 14, 22, 1.45, 250]
+                  ].forEach(p => drawLeaf(...p));
+                  const leafTex = new THREE.CanvasTexture(leafCv);
 
-                  // ---- bushes ----
-                  const N_BUSH = 3800;
-                  const bushes = make(new THREE.IcosahedronGeometry(1, 0), N_BUSH);
-                  const bushCols = cols([0x4a8f35, 0x5c9f3e, 0x6fae48, 0x3f8030, 0x86b84f], 0.72);
+                  // ---- soft ground shadow texture under each tree ----
+                  const shCv = document.createElement('canvas');
+                  shCv.width = shCv.height = 64;
+                  const scx = shCv.getContext('2d');
+                  const sg = scx.createRadialGradient(32, 32, 4, 32, 32, 30);
+                  sg.addColorStop(0, 'rgba(22, 16, 30, 0.42)');
+                  sg.addColorStop(0.65, 'rgba(22, 16, 30, 0.18)');
+                  sg.addColorStop(1, 'rgba(22, 16, 30, 0)');
+                  scx.fillStyle = sg;
+                  scx.fillRect(0, 0, 64, 64);
+                  const shTex = new THREE.CanvasTexture(shCv);
+
+                  // ---- trunks & branches ----
+                  const INNER_TREE_POS = [
+                    [-72.5, 50.5], [-75.5, 56.5], [-69.5, 59.0],
+                    [-74.5, 65.5], [-69.0, 69.5], [-73.5, 74.0]
+                  ];
+                  const INNER_BUSH_POS = [
+                    [-76.5, 49.0], [-68.5, 49.0], [-74.0, 53.0], [-70.5, 54.5],
+                    [-77.0, 60.5], [-72.0, 62.0], [-67.5, 63.0], [-76.5, 68.0],
+                    [-72.5, 68.5], [-67.5, 72.5], [-76.0, 72.0], [-70.5, 75.5],
+                    [-74.5, 48.0], [-67.5, 56.5], [-71.5, 72.0], [-76.5, 63.5]
+                  ];
+                  const N_TREE = 1400;
+                  const TOTAL_TREES = N_TREE + INNER_TREE_POS.length;
+                  const N_BRANCHES = 2;
+                  const N_TRUNK_SEGS = TOTAL_TREES * (1 + N_BRANCHES);
+                  const trunkGeo = new THREE.CylinderGeometry(0.42, 1, 1, 6);
+                  trunkGeo.translate(0, 0.5, 0);
+                  const trunks = make(trunkGeo, N_TRUNK_SEGS);
+                  const trunkCols = cols([0x5a4146, 0x6b4b45, 0x4b363d, 0x735449], 0.85);
+
+                  const shGeo = new THREE.PlaneGeometry(1, 1);
+                  shGeo.rotateX(-Math.PI / 2);
+                  const shadows = new THREE.InstancedMesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }), TOTAL_TREES);
+                  shadows.frustumCulled = false;
+                  scene.add(shadows);
+
+                  // ---- stylized leaf-card canopy (trees + bushes in one InstancedMesh) ----
+                  const N_BUSH = 1200;
+                  const TOTAL_BUSHES = N_BUSH + INNER_BUSH_POS.length;
+                  const MAX_LEAVES = TOTAL_TREES * 110 + TOTAL_BUSHES * 16;
+                  const leafGeo = new THREE.PlaneGeometry(1, 1);
+                  const leafMat = new THREE.MeshBasicMaterial({ map: leafTex, alphaTest: 0.45, side: THREE.DoubleSide });
+                  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, MAX_LEAVES);
+                  leaves.frustumCulled = false;
+                  scene.add(leaves);
+
+                  // Sun direction matching dirLight (30, 50, 25)
+                  const sunDir = new THREE.Vector3(30, 50, 25).normalize();
+                  // Fixed isometric camera basis so leaf cards always face the viewer
+                  const camBasis = new THREE.Matrix4().lookAt(
+                    new THREE.Vector3(20, 26, 20),
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0, 1, 0)
+                  );
+                  const camQuat = new THREE.Quaternion().setFromRotationMatrix(camBasis);
+                  const tiltQuat = new THREE.Quaternion();
+                  const tiltEuler = new THREE.Euler();
+
+                  // [shadow, mid, lit, weight]
+                  const treePalettes = [
+                    [0x1d3830, 0x3b7a38, 0x8fd149], // lush forest green
+                    [0x3c3440, 0x7a8a2c, 0xd8cc46], // golden olive (reference style)
+                    [0x18332c, 0x2c693d, 0x66b854], // deep emerald
+                    [0x2c3c32, 0x5c9636, 0xb2da52], // sunlit lime green
+                    [0x4d1d2e, 0xb84224, 0xf78628]  // warm autumn accent
+                  ].map(p => p.map(c => new THREE.Color(c)));
+                  const pickPalette = () => {
+                    const r = rand();
+                    if (r < 0.28) return treePalettes[0];
+                    if (r < 0.56) return treePalettes[1];
+                    if (r < 0.74) return treePalettes[2];
+                    if (r < 0.88) return treePalettes[3];
+                    return treePalettes[4];
+                  };
+
+                  const tmpCol = new THREE.Color();
+                  let segIdx = 0, leafIdx = 0;
+
+                  const addCluster = (cx, cy, cz, rad, count, pal, leafScale) => {
+                    for (let k = 0; k < count; k++) {
+                      // Random direction on sphere; bias slightly outward for airy silhouette
+                      const u = rand() * 2 - 1;
+                      const theta = rand() * Math.PI * 2;
+                      const sq = Math.sqrt(1 - u * u);
+                      const nx = sq * Math.cos(theta), ny = u, nz = sq * Math.sin(theta);
+                      const rDist = rad * (0.45 + 0.62 * Math.pow(rand(), 0.55));
+                      const lx = cx + nx * rDist;
+                      const ly = cy + ny * rDist * 0.88;
+                      const lz = cz + nz * rDist;
+
+                      // Spherical normal lighting + subtle vertical AO + per-card stipple
+                      const ndotl = nx * sunDir.x + ny * sunDir.y + nz * sunDir.z;
+                      const ao = 0.5 + 0.5 * ny;
+                      const litFactor = Math.max(0, Math.min(1,
+                        0.52 + ndotl * 0.48 + (ao - 0.5) * 0.28 + (rand() - 0.5) * 0.24
+                      ));
+                      if (litFactor < 0.45) {
+                        tmpCol.copy(pal[0]).lerp(pal[1], litFactor / 0.45);
+                      } else {
+                        tmpCol.copy(pal[1]).lerp(pal[2], (litFactor - 0.45) / 0.55);
+                      }
+
+                      const s = leafScale * (0.72 + rand() * 0.58) * (rDist > rad * 0.92 ? 0.78 : 1.0);
+                      tiltEuler.set((rand() - 0.5) * 0.45, (rand() - 0.5) * 0.45, rand() * Math.PI * 2);
+                      tiltQuat.setFromEuler(tiltEuler);
+                      dummy.position.set(lx, ly, lz);
+                      dummy.quaternion.copy(camQuat).multiply(tiltQuat);
+                      dummy.scale.set(s, s, 1);
+                      dummy.updateMatrix();
+                      leaves.setMatrixAt(leafIdx, dummy.matrix);
+                      leaves.setColorAt(leafIdx, tmpCol);
+                      leafIdx++;
+                    }
+                  };
+
+                  const placeTree = (x, z, shadowIdx) => {
+                    const s = 0.85 + rand() * 0.85;
+                    const th = (3.8 + rand() * 2.2) * s;
+                    const leanX = (rand() - 0.5) * 0.22;
+                    const leanZ = (rand() - 0.5) * 0.22;
+                    const tCol = pick(trunkCols);
+                    const pal = pickPalette();
+
+                    // Main trunk
+                    dummy.position.set(x, 0, z);
+                    dummy.rotation.set(leanX, rand() * 6.28, leanZ);
+                    dummy.scale.set(0.24 * s, th, 0.24 * s);
+                    dummy.updateMatrix();
+                    trunks.setMatrixAt(segIdx, dummy.matrix);
+                    trunks.setColorAt(segIdx, tCol);
+                    segIdx++;
+
+                    // Ground shadow blob
+                    dummy.position.set(x + 0.5 * s, 0.025, z + 0.4 * s);
+                    dummy.rotation.set(0, 0, 0);
+                    dummy.scale.set(5.2 * s, 1, 5.2 * s);
+                    dummy.updateMatrix();
+                    shadows.setMatrixAt(shadowIdx, dummy.matrix);
+
+                    // Top of leaning trunk
+                    const topX = x + Math.sin(leanZ) * -th;
+                    const topZ = z + Math.sin(leanX) * th;
+                    const topY = th * 0.96;
+
+                    // Main crown cluster
+                    addCluster(topX, topY + 0.4 * s, topZ, 1.85 * s, 36, pal, 1.35 * s);
+
+                    // 2 angled branches + sub-clusters
+                    const baseYaw = rand() * Math.PI * 2;
+                    for (let b = 0; b < N_BRANCHES; b++) {
+                      const bYaw = baseYaw + b * (Math.PI * 0.85 + rand() * 0.7);
+                      const bStartH = th * (0.48 + rand() * 0.22);
+                      const bLen = (1.6 + rand() * 1.1) * s;
+                      const bTilt = 0.55 + rand() * 0.35;
+                      const bx0 = x + Math.sin(leanZ) * -bStartH;
+                      const bz0 = z + Math.sin(leanX) * bStartH;
+
+                      const dirX = Math.cos(bYaw) * Math.sin(bTilt);
+                      const dirY = Math.cos(bTilt);
+                      const dirZ = Math.sin(bYaw) * Math.sin(bTilt);
+
+                      dummy.position.set(bx0, bStartH, bz0);
+                      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dirX, dirY, dirZ));
+                      dummy.scale.set(0.13 * s, bLen, 0.13 * s);
+                      dummy.updateMatrix();
+                      trunks.setMatrixAt(segIdx, dummy.matrix);
+                      trunks.setColorAt(segIdx, tCol);
+                      segIdx++;
+
+                      addCluster(
+                        bx0 + dirX * bLen,
+                        bStartH + dirY * bLen,
+                        bz0 + dirZ * bLen,
+                        1.35 * s,
+                        24,
+                        pal,
+                        1.15 * s
+                      );
+                    }
+                    // Extra lower side puff for organic silhouette
+                    const puffAng = baseYaw + Math.PI * 1.4;
+                    addCluster(
+                      topX + Math.cos(puffAng) * 0.9 * s,
+                      topY - 0.5 * s,
+                      topZ + Math.sin(puffAng) * 0.9 * s,
+                      1.25 * s,
+                      20,
+                      pal,
+                      1.15 * s
+                    );
+                  };
+
+                  for (let i = 0; i < N_TREE; i++) {
+                    const [x, z] = point(3.8);
+                    placeTree(x, z, i);
+                  }
+                  INNER_TREE_POS.forEach(([x, z], idx) => {
+                    placeTree(x, z, N_TREE + idx);
+                    stationColliders.push({ minX: x - 0.35, maxX: x + 0.35, minZ: z - 0.35, maxZ: z + 0.35 });
+                  });
+                  done(trunks, segIdx);
+                  shadows.count = TOTAL_TREES;
+                  shadows.instanceMatrix.needsUpdate = true;
+
+                  // ---- stylized bushes (matching leaf-card clusters) ----
                   for (let i = 0; i < N_BUSH; i++) {
                     const [x, z] = point(2.2);
-                    const s = 0.7 + rand() * 0.9;
-                    put(bushes, i, x, 0.35 * s, z, 1.1 * s, 0.8 * s, 1.1 * s, rand() * 6.28, pick(bushCols));
+                    const s = 0.65 + rand() * 0.65;
+                    const pal = treePalettes[Math.floor(rand() * 4)]; // green/olive bushes
+                    addCluster(x, 0.65 * s, z, 1.05 * s, 14, pal, 0.95 * s);
                   }
-                  done(bushes, N_BUSH);
+                  INNER_BUSH_POS.forEach(([x, z]) => {
+                    const s = 0.65 + rand() * 0.55;
+                    const pal = treePalettes[Math.floor(rand() * 4)];
+                    addCluster(x, 0.65 * s, z, 1.05 * s, 14, pal, 0.95 * s);
+                  });
+                  done(leaves, leafIdx);
+                })();
 
-                  // ---- grass tufts ----
-                  const N_GRASS = 140000;
-                  const gGeo = new THREE.ConeGeometry(0.5, 1, 3, 1, true);
-                  gGeo.translate(0, 0.5, 0);
-                  const gp = gGeo.attributes.position, gc = [];
-                  for (let i = 0; i < gp.count; i++) { const t = gp.getY(i); gc.push(0.45 + 0.55 * t, 0.5 + 0.5 * t, 0.4 + 0.6 * t); }
-                  gGeo.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
-                  const grass = new THREE.InstancedMesh(gGeo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), N_GRASS);
-                  grass.frustumCulled = false;
-                  const grassCols = cols([0x4f8a2e, 0x5d9b36, 0x6aa83f, 0x3f7a28, 0x7db548], 0.72);
-                  for (let i = 0; i < N_GRASS; i++) {
-                    const [x, z] = point(0.8);
-                    const h = 1.2 + rand() * 1.2, r = 1.5 + rand() * 0.7;
-                    dummy.position.set(x, 0.02, z);
-                    dummy.rotation.set((rand() - 0.5) * 0.4, rand() * 6.28, (rand() - 0.5) * 0.4);
-                    dummy.scale.set(r, h, r);
-                    dummy.updateMatrix();
-                    grass.setMatrixAt(i, dummy.matrix);
-                    grass.setColorAt(i, pick(grassCols));
+                // ==========================================
+                // GAS STATION (Area 1: Market, Area 2: Fuel Canopy)
+                // ==========================================
+                (function buildGasStation() {
+                  const CX = -50.5; // center X inside the inner-L sand block
+                  const CZ = 65.5;  // center Z inside the inner-L sand block
+                  const station = new THREE.Group();
+                  scene.add(station);
+
+                  const matWhite = new THREE.MeshLambertMaterial({ color: 0xf4f4f6, flatShading: true });
+                  const matRed = new THREE.MeshLambertMaterial({ color: 0xd61f26, flatShading: true });
+                  const matBlue = new THREE.MeshLambertMaterial({ color: 0x0284c7, flatShading: true });
+                  const matDark = new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true });
+                  const matGlass = new THREE.MeshLambertMaterial({ color: 0x334155, flatShading: true });
+                  const matConcrete = new THREE.MeshLambertMaterial({ color:0x30343b, flatShading: true });
+                  const matCurb = new THREE.MeshLambertMaterial({ color: 0xbcb7ac, flatShading: true });
+                  const matMetal = new THREE.MeshLambertMaterial({ color: 0xd4d4d8, flatShading: true });
+                  const matLed = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+
+                  const addBox = (w, h, d, mat, x, y, z, shadow = true) => {
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                    m.position.set(x, y, z);
+                    m.castShadow = shadow;
+                    m.receiveShadow = true;
+                    station.add(m);
+                    return m;
+                  };
+
+                  // Concrete forecourt pad flush up to the surrounding road centerlines (below roadMesh y=0.05)
+                  const padShape = new THREE.Shape();
+                  padShape.moveTo(-64.5, -88.8);
+                  padShape.lineTo(-26.7, -88.8);
+                  padShape.lineTo(-26.7, -55.9);
+                  padShape.quadraticCurveTo(-26.7, -39.9, -42.7, -39.9);
+                  padShape.lineTo(-64.5, -39.9);
+                  padShape.closePath();
+                  const padGeo = new THREE.ShapeGeometry(padShape);
+                  padGeo.rotateX(-Math.PI / 2);
+                  const padMesh = new THREE.Mesh(padGeo, matConcrete);
+                  padMesh.position.y = 0.035;
+                  padMesh.receiveShadow = true;
+                  station.add(padMesh);
+                  // Subtle lane stripes under the canopy
+                  const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfafaf9 });
+                  for (let sx = -59.5; sx < -41.5; sx += 6.0) {
+                    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 11.5), stripeMat);
+                    s.rotation.x = -Math.PI / 2;
+                    s.position.set(sx + 3.0, 0.04, 70.0);
+                    station.add(s);
                   }
-                  grass.instanceMatrix.needsUpdate = true;
-                  grass.instanceColor.needsUpdate = true;
-                  scene.add(grass);
+
+                  // ---- AREA 1: MARKET BUILDING ----
+                  const MX = CX, MZ = 52.5;
+                  const MW = 20, MH = 4.6, MD = 8.4;
+                  addBox(MW, MH, MD, matWhite, MX, MH / 2 + 0.06, MZ);
+                  addBox(MW + 0.3, 0.35, MD + 0.3, matCurb, MX, 0.24, MZ, false); // plinth
+                  addBox(MW + 0.2, 0.3, MD + 0.2, matWhite, MX, MH + 0.2, MZ);    // roof parapet
+                  // Upper dark window strip
+                  addBox(MW + 0.08, 0.9, MD + 0.08, matDark, MX, 3.65, MZ, false);
+                  // Storefront glass & entrance facing the canopy (+Z)
+                  addBox(14.5, 2.55, 0.15, matGlass, MX, 1.45, MZ + MD / 2 + 0.04, false);
+                  addBox(3.4, 2.3, 0.2, matDark, MX, 1.3, MZ + MD / 2 + 0.08, false);
+                  // Market red sign fascia with text
+                  const signCv = document.createElement('canvas');
+                  signCv.width = 512; signCv.height = 96;
+                  const scx = signCv.getContext('2d');
+                  scx.fillStyle = '#d61f26';
+                  scx.fillRect(0, 0, 512, 96);
+                  scx.fillStyle = '#ffffff';
+                  scx.font = 'bold 54px "Space Grotesk", sans-serif';
+                  scx.textAlign = 'center';
+                  scx.textBaseline = 'middle';
+                  scx.fillText('MARKET', 256, 50);
+                  const signMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCv) });
+                  const signMesh = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.05, 0.45), [
+                    matRed, matRed, matRed, matRed, signMat, matRed
+                  ]);
+                  signMesh.position.set(MX, 2.95, MZ + MD / 2 + 0.2);
+                  signMesh.castShadow = true;
+                  station.add(signMesh);
+                  // Rooftop AC units
+                  addBox(2.2, 0.75, 1.8, matMetal, MX - 5, MH + 0.65, MZ - 1);
+                  addBox(1.8, 0.65, 1.6, matMetal, MX + 4.5, MH + 0.6, MZ + 0.5);
+
+                  stationColliders.push({ minX: MX - MW / 2, maxX: MX + MW / 2, minZ: MZ - MD / 2, maxZ: MZ + MD / 2 });
+
+                  // ---- AREA 2: CANOPY ROOF & FUEL PUMPS ----
+                  const KX = CX, KZ = 70.0;
+                  const KW = 23, KD = 13.5, KH = 5.4;
+
+                  // Stylized red & white canopy fascia texture
+                  const fasCv = document.createElement('canvas');
+                  fasCv.width = 512; fasCv.height = 96;
+                  const fcx = fasCv.getContext('2d');
+                  fcx.fillStyle = '#d61f26';
+                  fcx.fillRect(0, 0, 512, 96);
+                  // White swoosh stripe
+                  fcx.fillStyle = '#ffffff';
+                  fcx.beginPath();
+                  fcx.moveTo(260, 96);
+                  fcx.quadraticCurveTo(320, 20, 410, 18);
+                  fcx.lineTo(512, 18);
+                  fcx.lineTo(512, 0);
+                  fcx.lineTo(390, 0);
+                  fcx.quadraticCurveTo(295, 4, 225, 96);
+                  fcx.closePath();
+                  fcx.fill();
+                  // Stylized emblem silhouette
+                  fcx.beginPath();
+                  fcx.moveTo(155, 96);
+                  fcx.lineTo(148, 44);
+                  fcx.lineTo(132, 32);
+                  fcx.lineTo(144, 24);
+                  fcx.lineTo(152, 12);
+                  fcx.lineTo(164, 26);
+                  fcx.lineTo(182, 36);
+                  fcx.lineTo(168, 48);
+                  fcx.lineTo(188, 96);
+                  fcx.closePath();
+                  fcx.fill();
+                  const fasTex = new THREE.CanvasTexture(fasCv);
+                  const matFascia = new THREE.MeshBasicMaterial({ map: fasTex });
+
+                  // Canopy roof slab + red/branded fascia
+                  addBox(KW, 0.35, KD, matWhite, KX, KH + 1.25, KZ);
+                  const canopyFascia = new THREE.Mesh(new THREE.BoxGeometry(KW, 1.15, KD), [
+                    matFascia, matFascia, matWhite, matMetal, matFascia, matFascia
+                  ]);
+                  canopyFascia.position.set(KX, KH + 0.55, KZ);
+                  canopyFascia.castShadow = true;
+                  station.add(canopyFascia);
+
+                  // Under-canopy LED light strips
+                  for (let lx = -56.5; lx <= -44.5; lx += 6) {
+                    const led = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.0), matLed);
+                    led.rotation.x = Math.PI / 2;
+                    led.position.set(lx, KH - 0.04, KZ);
+                    station.add(led);
+                  }
+
+                  // 4 Fuel Pump Islands (3 Red/White + 1 Blue/White)
+                  const islandXs = [-59.5, -53.5, -47.5, -41.5];
+                  islandXs.forEach((ix, idx) => {
+                    const isBlue = idx === 3;
+                    const pMat = isBlue ? matBlue : matRed;
+                    // Concrete curb
+                    addBox(1.7, 0.26, 4.4, matCurb, ix, 0.18, KZ);
+                    // Main column pillar
+                    addBox(1.45, KH - 0.1, 1.65, pMat, ix, KH / 2 + 0.05, KZ);
+                    // White top band on pillar
+                    addBox(1.5, 0.85, 1.7, matWhite, ix, KH - 0.5, KZ, false);
+
+                    // Front & back fuel dispensers
+                    [-1.3, 1.3].forEach((dz) => {
+                      addBox(0.95, 1.85, 0.72, matWhite, ix, 1.15, KZ + dz);
+                      addBox(0.98, 0.32, 0.76, pMat, ix, 2.02, KZ + dz, false);
+                      addBox(0.68, 0.52, 0.78, matDark, ix, 1.48, KZ + dz, false); // digital display
+                    });
+
+                    // Red safety bollards at ends of island
+                    [-2.05, 2.05].forEach((bz) => {
+                      addBox(1.15, 0.65, 0.14, matRed, ix, 0.55, KZ + bz);
+                    });
+
+                    stationColliders.push({ minX: ix - 0.9, maxX: ix + 0.9, minZ: KZ - 2.25, maxZ: KZ + 2.25 });
+                  });
                 })();
 
 
@@ -589,13 +865,7 @@
                 exhaustPipe.castShadow = true;
                 bikeGroup.add(exhaustPipe);
 
-                // Gas tank
-                const tankGeo = new THREE.BoxGeometry(0.75, 0.55, 1.2);
-                const tank = new THREE.Mesh(tankGeo, bikeBodyMat);
-                tank.position.set(0, 1.35, 0.2);
-                tank.rotation.x = -0.15;
-                tank.castShadow = true;
-                bikeGroup.add(tank);
+          
 
                 // Front Cowl
                 const cowlGeo = new THREE.ConeGeometry(0.5, 0.85, 4);
@@ -859,6 +1129,24 @@
                   if (bikeGroup.position.z > LIM) { bikeGroup.position.z = LIM; hitFence = true; }
                   if (bikeGroup.position.z < -LIM) { bikeGroup.position.z = -LIM; hitFence = true; }
                   if (hitFence) state.speed *= 0.5;
+
+                  // Gas station AABB colliders (market & pump islands)
+                  const BIKE_R = 1.05;
+                  for (let i = 0; i < stationColliders.length; i++) {
+                    const c = stationColliders[i];
+                    const cx = Math.max(c.minX, Math.min(bikeGroup.position.x, c.maxX));
+                    const cz = Math.max(c.minZ, Math.min(bikeGroup.position.z, c.maxZ));
+                    const dx = bikeGroup.position.x - cx;
+                    const dz = bikeGroup.position.z - cz;
+                    const d2 = dx * dx + dz * dz;
+                    if (d2 < BIKE_R * BIKE_R && d2 > 1e-6) {
+                      const dist = Math.sqrt(d2);
+                      const push = BIKE_R - dist;
+                      bikeGroup.position.x += (dx / dist) * push;
+                      bikeGroup.position.z += (dz / dist) * push;
+                      state.speed *= 0.7;
+                    }
+                  }
 
                   // Wheel animation
                   frontWheel.rotation.x += state.speed * 2.5;
